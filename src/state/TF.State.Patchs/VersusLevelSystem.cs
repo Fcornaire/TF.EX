@@ -9,7 +9,9 @@ namespace TF.State.Patchs
     [HarmonyPatch(typeof(VersusLevelSystem))]
     public class VersusLevelSystemPatch
     {
-        //>Same as original but using custom one since the original is not using random from calc
+        private static string _backslashLastLevel;
+
+        // Same as original but using custom one since the original is not using random from calc
         [HarmonyPrefix]
         [HarmonyPatch("GenLevels")]
         public static bool VersusLevelSystem_GenLevels(VersusLevelSystem __instance, MatchSettings matchSettings)
@@ -38,6 +40,29 @@ namespace TF.State.Patchs
             dynVersusLevelSystem.Set("levels", levels);
 
             return false;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPriority(Priority.First)]
+        [HarmonyPatch(nameof(VersusLevelSystem.GetNextRoundLevel))]
+        public static void GetNextRoundLevel_ForwardSlashes(ref string ___lastLevel)
+        {
+            if (___lastLevel?.Contains('\\') == true)
+            {
+                _backslashLastLevel = ___lastLevel;
+                ___lastLevel = ___lastLevel.Replace('\\', '/');
+            }
+        }
+
+        [HarmonyFinalizer]
+        [HarmonyPatch(nameof(VersusLevelSystem.GetNextRoundLevel))]
+        public static void GetNextRoundLevel_RestoreBackslashes(ref string ___lastLevel)
+        {
+            if (_backslashLastLevel != null)
+            {
+                ___lastLevel = _backslashLastLevel;
+                _backslashLastLevel = null;
+            }
         }
     }
 }
