@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-11-29
+
+### Fixed
+
+- Flight: the FortRise fix for the extra Linux chest should now also applies in netplay (oops)
+
 ## [0.32.0] - 2026-11-28
 
 ### Changed
