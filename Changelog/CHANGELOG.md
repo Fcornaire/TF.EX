@@ -2,11 +2,16 @@
 
 ## [Unreleased]
 
-## [0.31.1] - 2026-11-28
+## [0.32.0] - 2026-11-28
+
+### Changed
+
+- FortRise 5.5.0-beta.6 is now required
 
 ### Fixed
 
 - Fixed a desync that involve Engine time
+- Flight: Linux no longer has an extra chest on one of the levels (fixed by FortRise 5.5.0-beta.6)
 
 ## [0.31.0] - 2026-11-18
 

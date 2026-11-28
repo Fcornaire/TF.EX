@@ -67,7 +67,7 @@ namespace TF.Replay.Core
 
         public override ModuleSettings CreateSettings() => new ReplaySettings();
 
-        public override object GetApi() => _api;
+        public override object GetApi(ModuleMetadata metadata) => _api;
 
         internal static IReplayService Service => Instance?._replayService;
 

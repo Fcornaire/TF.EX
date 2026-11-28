@@ -36,7 +36,7 @@ namespace TF.EX
 
         private readonly Core.Api.TfExApi _api = new();
 
-        public override object GetApi() => _api;
+        public override object GetApi(ModuleMetadata metadata) => _api;
 
         private void InitializeApis()
         {
