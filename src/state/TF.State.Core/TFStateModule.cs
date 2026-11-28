@@ -10,7 +10,7 @@ namespace TF.State.Core
     {
         public static TFStateModule Instance { get; private set; }
 
-        private readonly TfStateApi _api = new TfStateApi();
+        private readonly TfStateApi _api = new();
 
         public TFStateModule(IModContent content, IModuleContext context, ILogger logger)
             : base(content, context, logger)
@@ -30,6 +30,6 @@ namespace TF.State.Core
             };
         }
 
-        public override object GetApi() => _api;
+        public override object GetApi(ModuleMetadata metadata) => _api;
     }
 }

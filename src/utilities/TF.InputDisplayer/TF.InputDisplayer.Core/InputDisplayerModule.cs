@@ -10,7 +10,7 @@ namespace TF.InputDisplayer.Core
     {
         private const string IconFolder = "Content/directions";
 
-        private readonly InputDisplayerApi _api = new InputDisplayerApi();
+        private readonly InputDisplayerApi _api = new();
 
         private IWiderSetModApi _widerSet;
         private bool _widerSetResolved;
@@ -22,7 +22,7 @@ namespace TF.InputDisplayer.Core
 
         public override ModuleSettings CreateSettings() => new InputDisplayerSettings();
 
-        public override object GetApi() => _api;
+        public override object GetApi(ModuleMetadata metadata) => _api;
 
         private void Initialize(IModContent content, IModuleContext context, ILogger logger)
         {
