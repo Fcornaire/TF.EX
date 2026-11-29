@@ -29,10 +29,12 @@ namespace TF.EX.API
         /// <para><c>createRoundLogic</c> makes the mode's round logic; null plays the mode on EX's own (as Last Man Standing, or Team
         /// Deathmatch for a team mode), its rules in the mod's hooks. <c>spawnPlayers</c> spawns a round's players: EX calls it once the
         /// session is up, at the next rounds and when a replay starts.</para>
+        ///
+        /// <para>Null when the id is longer than 64 characters: the mode isn't added.</para>
         /// </summary>
         public static string RegisterGameMode(Mod module, string name, bool isTeamMode, int minimumPlayers, Func<Session, RoundLogic> createRoundLogic, Action<RoundLogic> spawnPlayers)
         {
-            return NetplayGameModes.Register(module.Meta.Name, name, isTeamMode, minimumPlayers, createRoundLogic, spawnPlayers).Id;
+            return NetplayGameModes.Register(module.Meta.Name, name, isTeamMode, minimumPlayers, createRoundLogic, spawnPlayers)?.Id;
         }
 
         /// <summary>

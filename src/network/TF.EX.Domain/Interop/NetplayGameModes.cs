@@ -30,6 +30,7 @@ namespace TF.EX.Domain.Interop
         public const string LastManStanding = "LastManStanding";
         public const string HeadHunters = "HeadHunters";
         public const string TeamDeathmatch = "TeamDeathmatch";
+        public const int MaxIdLength = 64;
 
         private static readonly List<NetplayGameMode> modes =
         [
@@ -53,9 +54,17 @@ namespace TF.EX.Domain.Interop
 
         public static NetplayGameMode Register(string modName, string name, bool isTeamMode, int minimumPlayers, Func<Session, TowerFall.RoundLogic> createRoundLogic, Action<TowerFall.RoundLogic> spawnPlayers)
         {
+            var id = $"{modName}/{name}";
+
+            if (id.Length > MaxIdLength)
+            {
+                ServiceCollections.ResolveLogger().LogError($"Game mode {id} not registered: its id is longer than {MaxIdLength} characters");
+                return null;
+            }
+
             var mode = new NetplayGameMode
             {
-                Id = $"{modName}/{name}",
+                Id = id,
                 Name = name,
                 ModName = modName,
                 IsTeamMode = isTeamMode,
