@@ -72,7 +72,7 @@ namespace TF.State.Domain.Ports
         void PurgeCache();
         void SetSpawnHatRules(bool?[] startsWithoutHat);
 
-        void RegisterStateEvents(string modName, string key, Func<byte[]> onSaveState, Action<byte[]> onLoadState);
+        void RegisterStateEvents(string modName, string key, Func<byte[]> onSaveState, Action<byte[]> onLoadState, Func<bool> isActive);
         void UnregisterStateEvents(string modName, string key);
         bool HasStateEvents(string id);
         bool IsTestMode();

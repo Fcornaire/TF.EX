@@ -19,11 +19,12 @@ namespace TF.State.Domain.Services
                     continue;
                 }
 
-                var saved = pair.Value.OnSaveState();
-                if (!string.IsNullOrEmpty(saved))
+                if (!pair.Value.IsActive())
                 {
-                    state.Add(pair.Key, saved);
+                    continue;
                 }
+
+                state.Add(pair.Key, pair.Value.OnSaveState());
             }
 
             return state;
@@ -54,10 +55,10 @@ namespace TF.State.Domain.Services
                 : stateEvents.Keys.Any(key => key.StartsWith(id + "-", StringComparison.Ordinal));
         }
 
-        public void RegisterStateEvents(string modName, string key, Func<byte[]> onSaveState, Action<byte[]> onLoadState)
+        public void RegisterStateEvents(string modName, string key, Func<byte[]> onSaveState, Action<byte[]> onLoadState, Func<bool> isActive)
         {
             var id = $"{modName}-{key}";
-            stateEvents.TryAdd(id, new ByteStateEvents($"{modName}/{key}", onSaveState, onLoadState));
+            stateEvents.TryAdd(id, new ByteStateEvents($"{modName}/{key}", onSaveState, onLoadState, isActive));
         }
 
         public void UnregisterStateEvents(string modName, string key)
@@ -81,8 +82,13 @@ namespace TF.State.Domain.Services
             entityStateEvents.TryRemove($"{modName}-{name}", out _);
         }
 
-        private class ByteStateEvents(string variantId, Func<byte[]> onSave, Action<byte[]> onLoad) : IStateEvents
+        private class ByteStateEvents(string variantId, Func<byte[]> onSave, Action<byte[]> onLoad, Func<bool> isActive) : IStateEvents
         {
+            public bool IsActive()
+            {
+                return isActive == null || isActive();
+            }
+
             public string OnSaveState()
             {
                 var bytes = onSave?.Invoke();

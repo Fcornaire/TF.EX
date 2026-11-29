@@ -52,7 +52,7 @@ namespace TF.EX.API
         {
             var id = $"{module.Meta.Name}/{name}";
 
-            StateApi.Current?.RegisterStateEvents(module.Meta.Name, name, () => NetplayGameModes.Selected()?.Id == id ? OnGetState() : [], OnLoadState);
+            StateApi.Current?.RegisterStateEvents(module.Meta.Name, name, OnGetState, OnLoadState, () => NetplayGameModes.Selected()?.Id == id);
         }
 
         /// <summary>
