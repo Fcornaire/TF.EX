@@ -117,5 +117,11 @@ namespace TF.State.Domain.Models.Entity
 
         [Key(42)]
         public ICollection<HeavyPhysicsObject> HeavyPhysicsObjects { get; set; } = [];
+
+        /// <summary>
+        /// Mods' entities, by their RegisterEntityStateEvents key (filled in key order, for the checksum).
+        /// </summary>
+        [Key(43)]
+        public Dictionary<string, List<ModEntityState>> ModEntities { get; set; } = [];
     }
 }
