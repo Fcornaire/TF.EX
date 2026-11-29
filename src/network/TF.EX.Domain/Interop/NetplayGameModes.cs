@@ -40,6 +40,7 @@ namespace TF.EX.Domain.Interop
         ];
 
         private static string testModeId;
+        private static string sessionModeId;
 
         public static IReadOnlyList<NetplayGameMode> All => modes;
 
@@ -107,6 +108,19 @@ namespace TF.EX.Domain.Interop
             testModeId = id;
         }
 
+        /// <summary>
+        /// The mode is kept for the whole session: the lobby can change under it (a host leaving resets it).
+        /// </summary>
+        public static void StartSession(Lobby lobby)
+        {
+            sessionModeId = lobby.IsEmpty ? null : lobby.GameData.Mode;
+        }
+
+        public static void EndSession()
+        {
+            sessionModeId = null;
+        }
+
         public static NetplayGameMode Selected()
         {
             var netplayManager = ServiceCollections.ResolveNetplayManager();
@@ -119,6 +133,11 @@ namespace TF.EX.Domain.Interop
             if (netplayManager.IsTestMode() && testModeId != null)
             {
                 return Resolve(testModeId);
+            }
+
+            if (sessionModeId != null)
+            {
+                return Resolve(sessionModeId) ?? Resolve(LastManStanding);
             }
 
             var lobby = ServiceCollections.ResolveMatchmakingService().GetOwnLobby();

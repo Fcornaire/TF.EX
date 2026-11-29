@@ -151,6 +151,8 @@ namespace TF.EX.Domain.Services
             StateApi.Current.ResetSfx();
             StateApi.Current.SetFrameDriver(Models.Constants.DRIVER_NAME);
 
+            Interop.NetplayGameModes.StartSession(ServiceCollections.ResolveMatchmakingService().GetOwnLobby());
+
             GGRSConfig.Name = NetplayPreferences.Name;
             GGRSConfig.InputDelay = ServiceCollections.ResolveMatchmakingService().GetOwnLobby().SeriesInputDelay ?? GetEffectiveInputDelay();
             GGRSConfig.MaxInputDelay = NetplayPreferences.ToFrames(NetplayPreferences.MaxInputDelay);
@@ -888,6 +890,7 @@ namespace TF.EX.Domain.Services
         {
             _pendingSessionRoundLogic = null;
             _pendingLateSpectators.Clear();
+            Interop.NetplayGameModes.EndSession();
             StateApi.Current.SetFrameDriver(null);
             StateApi.Current.SetSpawnHatRules(null);
             if (_isInit || HasSetMode())
