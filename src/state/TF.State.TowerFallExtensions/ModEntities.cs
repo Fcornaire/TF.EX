@@ -1,4 +1,4 @@
-using MonoMod.Utils;
+using HarmonyLib;
 using TF.State.Domain;
 using TF.State.Domain.Models;
 using TF.State.Domain.Models.Entity;
@@ -8,6 +8,9 @@ namespace TF.State.TowerFallExtensions
 {
     public static class ModEntitiesExtensions
     {
+        private static readonly AccessTools.FieldRef<Monocle.Entity, double> EntityActualDepth = AccessTools.FieldRefAccess<Monocle.Entity, double>("actualDepth");
+        private static readonly AccessTools.FieldRef<Monocle.Layer, List<Monocle.Entity>> LayerToAdd = AccessTools.FieldRefAccess<Monocle.Layer, List<Monocle.Entity>>("toAdd");
+
         public static void AddModEntitiesState(this GameState gameState, Level level)
         {
             foreach (var events in ServiceCollections.ResolveAPIManager().GetEntityStateEvents())
@@ -62,7 +65,7 @@ namespace TF.State.TowerFallExtensions
         private static List<Monocle.Entity> LiveEntities(Level level, Func<Monocle.Entity, bool> owns)
         {
             var layer = level.GetGameplayLayer();
-            var toAdd = DynamicData.For(layer).Get<List<Monocle.Entity>>("toAdd") ?? [];
+            var toAdd = LayerToAdd(layer) ?? [];
 
             return layer.Entities.Concat(toAdd)
                 .Where(entity => owns(entity) && !entity.MarkedForRemoval)
@@ -73,7 +76,7 @@ namespace TF.State.TowerFallExtensions
 
         private static double ActualDepth(Monocle.Entity entity)
         {
-            return DynamicData.For(entity).Get<double>("actualDepth");
+            return EntityActualDepth(entity);
         }
     }
 }
