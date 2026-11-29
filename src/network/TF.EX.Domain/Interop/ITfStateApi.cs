@@ -7,7 +7,7 @@ namespace TF.EX.Domain.Interop
 
         bool IsStateAvailable();
         bool HasStateEvents(string id);
-        void RegisterStateEvents(string modName, string key, Func<byte[]> onSaveState, Action<byte[]> onLoadState);
+        void RegisterStateEvents(string modName, string key, Func<byte[]> onSaveState, Action<byte[]> onLoadState, Func<bool> isActive);
         byte[] GetGameStateBytes();
         byte[] GetGameStateBytesForRecording();
         bool LoadGameStateBytes(byte[] state);

@@ -7,7 +7,7 @@
 
         bool HasStateEvents(string id);
 
-        void RegisterStateEvents(string modName, string key, System.Func<byte[]> onSaveState, System.Action<byte[]> onLoadState);
+        void RegisterStateEvents(string modName, string key, System.Func<byte[]> onSaveState, System.Action<byte[]> onLoadState, System.Func<bool> isActive);
         void UnregisterStateEvents(string modName, string key);
 
         IEnumerable<EntityStateEvents> GetEntityStateEvents();
@@ -23,6 +23,7 @@
     public interface IStateEvents
     {
         string GetVariantId();
+        bool IsActive();
         string OnSaveState();
         void OnLoadState(string toLoad);
     }
