@@ -1,25 +1,24 @@
 using MonoMod.Utils;
 using TF.State.Domain;
 using TF.State.Domain.Models;
+using TF.State.Domain.Models.Entity;
 using TowerFall;
 
 namespace TF.State.TowerFallExtensions
 {
     public static class ModEntitiesExtensions
     {
-        private const string KeyPrefix = "entities:";
-
         public static void AddModEntitiesState(this GameState gameState, Level level)
         {
             foreach (var events in ServiceCollections.ResolveAPIManager().GetEntityStateEvents())
             {
                 var entries = LiveEntities(level, events.Owns)
-                    .Select(entity => Convert.ToBase64String(WithDepth(ActualDepth(entity), events.OnSaveState(entity) ?? [])))
+                    .Select(entity => new ModEntityState { ActualDepth = ActualDepth(entity), Data = events.OnSaveState(entity) ?? [] })
                     .ToList();
 
                 if (entries.Count > 0)
                 {
-                    gameState.AdditionnalData[KeyPrefix + events.Key] = string.Join(";", entries);
+                    gameState.Entities.ModEntities.Add(events.Key, entries);
                 }
             }
         }
@@ -28,29 +27,25 @@ namespace TF.State.TowerFallExtensions
         {
             foreach (var events in ServiceCollections.ResolveAPIManager().GetEntityStateEvents())
             {
-                gameState.AdditionnalData.TryGetValue(KeyPrefix + events.Key, out var saved);
-                saved ??= "";
+                List<ModEntityState> saved = null;
+                gameState.Entities.ModEntities?.TryGetValue(events.Key, out saved);
 
                 var live = LiveEntities(level, events.Owns);
 
-                foreach (var entry in saved.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                foreach (var toLoad in saved ?? [])
                 {
-                    var blob = Convert.FromBase64String(entry);
-                    var actualDepth = DepthOf(blob);
-                    var bytes = blob.Skip(8).ToArray();
-
-                    var entity = live.FirstOrDefault(candidate => ActualDepth(candidate) == actualDepth);
+                    var entity = live.FirstOrDefault(candidate => ActualDepth(candidate) == toLoad.ActualDepth);
 
                     if (entity == null && events.Create != null)
                     {
                         entity = events.Create();
-                        level.Spawn(entity, actualDepth);
+                        level.Spawn(entity, toLoad.ActualDepth);
                     }
 
                     if (entity != null)
                     {
                         live.Remove(entity);
-                        events.OnLoadState(entity, bytes);
+                        events.OnLoadState(entity, toLoad.Data ?? []);
                     }
                 }
 
@@ -74,28 +69,6 @@ namespace TF.State.TowerFallExtensions
                 .Distinct()
                 .OrderBy(ActualDepth)
                 .ToList();
-        }
-
-        private static byte[] WithDepth(double actualDepth, byte[] bytes)
-        {
-            var bits = BitConverter.DoubleToInt64Bits(actualDepth);
-            var blob = new byte[8 + bytes.Length];
-            for (int i = 0; i < 8; i++)
-            {
-                blob[i] = (byte)(bits >> (i * 8));
-            }
-            Array.Copy(bytes, 0, blob, 8, bytes.Length);
-            return blob;
-        }
-
-        private static double DepthOf(byte[] blob)
-        {
-            long bits = 0;
-            for (int i = 0; i < 8 && i < blob.Length; i++)
-            {
-                bits |= (long)blob[i] << (i * 8);
-            }
-            return BitConverter.Int64BitsToDouble(bits);
         }
 
         private static double ActualDepth(Monocle.Entity entity)
