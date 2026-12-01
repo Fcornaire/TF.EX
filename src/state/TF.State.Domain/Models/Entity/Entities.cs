@@ -86,7 +86,7 @@ namespace TF.State.Domain.Models.Entity
         public ICollection<CrumbleBlock> CrumbleBlocks { get; set; } = [];
 
         [Key(32)]
-        public Dictionary<int, RoundData> RoundData { get; set; } = new Dictionary<int, RoundData>();
+        public Dictionary<int, RoundData> RoundData { get; set; } = [];
 
         [Key(33)]
         public ICollection<Prism> Prisms { get; set; } = [];
@@ -98,7 +98,7 @@ namespace TF.State.Domain.Models.Entity
         public ICollection<TeamReviver> TeamRevivers { get; set; } = [];
 
         [Key(36)]
-        public ICollection<LevelEntity.Player.PlayerGhost> PlayerGhosts { get; set; } = new List<LevelEntity.Player.PlayerGhost>();
+        public ICollection<LevelEntity.Player.PlayerGhost> PlayerGhosts { get; set; } = [];
 
         [Key(37)]
         public EnemiesState Enemies { get; set; } = new EnemiesState();
@@ -118,9 +118,6 @@ namespace TF.State.Domain.Models.Entity
         [Key(42)]
         public ICollection<HeavyPhysicsObject> HeavyPhysicsObjects { get; set; } = [];
 
-        /// <summary>
-        /// Mods' entities, by their RegisterEntityStateEvents key (filled in key order, for the checksum).
-        /// </summary>
         [Key(43)]
         public Dictionary<string, List<ModEntityState>> ModEntities { get; set; } = [];
     }

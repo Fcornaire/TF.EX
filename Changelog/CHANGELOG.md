@@ -1,11 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [0.33.0] - 2026-12-01
 
 ### New
 
 - Netplay: mods can add their own game modes to the online lobbies
 - [State] Mods can put their own entities in the rollback state (`RegisterEntityStateEvents`)
+
+### Changed
+
+- FortRise 5.5.0-beta.7 is now required
 
 ## [0.32.1] - 2026-11-29
 
