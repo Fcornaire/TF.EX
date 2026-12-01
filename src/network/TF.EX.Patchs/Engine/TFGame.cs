@@ -872,6 +872,7 @@ namespace TF.EX.Patchs.Engine
             var netplayManager = ServiceCollections.ResolveNetplayManager();
             var sessionActive = netplayManager.IsInit() || netplayManager.IsReplayMode() || netplayManager.IsTestMode();
             FortRiseFixAsymmetricalRayGridCheckPatch.ShouldDisable = sessionActive;
+            FortRiseFixDuckingFallingObjectPatch.ShouldDisable = sessionActive;
 
             if (!sessionActive)
             {

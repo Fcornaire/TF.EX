@@ -176,7 +176,7 @@ namespace TF.Replay.Domain.CustomComponent
 
             UpdateMapIcon(replayInfo.Id, trial);
             UpdateTitle(replayInfo, trial);
-            UpdateMode((Modes)replayInfo.Mode);
+            UpdateMode(replayInfo);
             UpdatePlayersPortrait(replayInfo);
             UpdateVs(replayInfo);
             UpdateReplayLength(replayInfo, trial);
@@ -540,43 +540,36 @@ namespace TF.Replay.Domain.CustomComponent
                 .ToArray();
         }
 
-        private void UpdateMode(Modes mode)
+        private void UpdateMode(Models.ReplayInfo replayInfo)
         {
-            switch (mode)
+            var (name, color) = ModeLabel(replayInfo);
+
+            _mode = new OutlineText(TFGame.Font, name);
+            _mode.Color = color;
+            _mode.OutlineColor = Color.Transparent;
+            _mode.Position.Y -= 30;
+            Add(_mode);
+        }
+
+        private static (string Name, Color Color) ModeLabel(Models.ReplayInfo replayInfo)
+        {
+            var slash = replayInfo.GameMode?.IndexOf('/') ?? -1;
+
+            if (slash > 0)
             {
-                case Modes.LastManStanding:
-                    _mode = new OutlineText(TFGame.Font, "LAST MAN STANDING");
-                    _mode.Color = QuestDifficultySelect.LegendaryColor;
-                    _mode.OutlineColor = Color.Transparent;
-                    Add(_mode);
-                    break;
-                case Modes.HeadHunters:
-                    _mode = new OutlineText(TFGame.Font, "HEADHUNTERS");
-                    _mode.Color = QuestDifficultySelect.HardcoreColor;
-                    _mode.OutlineColor = Color.Transparent;
-                    Add(_mode);
-                    break;
-                case Modes.TeamDeathmatch:
-                    _mode = new OutlineText(TFGame.Font, "TEAM DEATHMATCH");
-                    _mode.Color = QuestDifficultySelect.NormalColor;
-                    _mode.OutlineColor = Color.Transparent;
-                    Add(_mode);
-                    break;
-                case Modes.Trials:
-                    _mode = new OutlineText(TFGame.Font, "TRIALS");
-                    _mode.Color = QuestDifficultySelect.HardcoreColor;
-                    _mode.OutlineColor = Color.Transparent;
-                    Add(_mode);
-                    break;
-                default:
-                    _mode = new OutlineText(TFGame.Font, "LAST MAN STANDING ?");
-                    _mode.Color = QuestDifficultySelect.LegendaryColor;
-                    _mode.OutlineColor = Color.Transparent;
-                    Add(_mode);
-                    break;
+                var modMode = FortRise.GameModeRegistry.RegistryVersusGameModes.TryGetValue(replayInfo.GameMode, out var entry) ? entry.VersusGameMode : null;
+
+                return ((modMode?.Name ?? replayInfo.GameMode.Substring(slash + 1)).ToUpperInvariant(), modMode?.NameColor ?? QuestDifficultySelect.LegendaryColor);
             }
 
-            _mode.Position.Y -= 30;
+            return (Modes)replayInfo.Mode switch
+            {
+                Modes.LastManStanding => ("LAST MAN STANDING", QuestDifficultySelect.LegendaryColor),
+                Modes.HeadHunters => ("HEADHUNTERS", QuestDifficultySelect.HardcoreColor),
+                Modes.TeamDeathmatch => ("TEAM DEATHMATCH", QuestDifficultySelect.NormalColor),
+                Modes.Trials => ("TRIALS", QuestDifficultySelect.HardcoreColor),
+                _ => ("LAST MAN STANDING ?", QuestDifficultySelect.LegendaryColor),
+            };
         }
 
         private static TrialsLevelData TrialOf(Models.ReplayInfo replayInfo)

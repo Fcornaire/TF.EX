@@ -1,11 +1,11 @@
 {
   "name": "TF.InputDisplayer",
-  "version": "0.32.1",
+  "version": "0.33.0",
   "displayName": "TF Input Displayer",
   "description": "Fighting game style input history overlay",
   "author": "DShad",
   "dll": "TF.InputDisplayer.Core.dll",
   "priority": "Normal",
   "tags": ["Tools"],
-  "dependencies": [{ "name": "FortRise", "version": "=5.5.0-beta.6" }]
+  "dependencies": [{ "name": "FortRise", "version": "=5.5.0-beta.7" }]
 }
