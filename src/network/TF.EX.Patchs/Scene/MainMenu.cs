@@ -406,6 +406,8 @@ namespace TF.EX.Patchs.Scene
             }
 
             Monocle.Draw.SpriteBatch.End();
+
+            Notification.RenderOnTop(__instance);
         }
 
         private static void RenderSearchingCounts(IMatchmakingService matchmakingService)

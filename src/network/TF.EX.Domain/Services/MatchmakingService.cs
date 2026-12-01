@@ -41,6 +41,7 @@ namespace TF.EX.Domain.Services
         private int previousPlayersCount = 1;
         private readonly HashSet<string> modifiedFilesNotified = [];
         private readonly HashSet<string> platformNotified = [];
+        private readonly HashSet<string> fortRiseNotified = [];
         private Dictionary<string, string> rollcallMembers;
         private bool hasHostStartedMatch = false;
         private DateTime lastStartRequestAt = DateTime.MinValue;
@@ -461,6 +462,7 @@ namespace TF.EX.Domain.Services
         {
             player.HaveModifiedGameFiles = Utils.GameFilesIntegrity.IsModified;
             player.Platform = Utils.Platform.Current;
+            player.FortRiseVersion = Utils.FortRiseSupport.Current;
             player.InputDelay = _netplayManager.GetEffectiveInputDelay();
 
             var updatePlayerMessage = new UpdatePlayerMessage
@@ -1777,6 +1779,13 @@ namespace TF.EX.Domain.Services
                 Notification.Create(TFGame.Instance.Scene, $"{player.Name} IS PLAYING ON {player.Platform} - NETPLAY MAY DESYNC".ToUpperInvariant(), 10, 500);
             }
 
+            foreach (var player in lobby.Players.Where(player => !string.IsNullOrEmpty(player.FortRiseVersion) && !Utils.FortRiseSupport.IsSupported(player.FortRiseVersion) && player.RoomPeerId != peerId && fortRiseNotified.Add(player.RoomPeerId)))
+            {
+                Sounds.ui_invalid.Play();
+                Notification.Create(TFGame.Instance.Scene, $"{player.Name} IS ON FORTRISE {player.FortRiseVersion}".ToUpperInvariant(), 10, 500);
+                Notification.Create(TFGame.Instance.Scene, $"SUPPORTED FORTRISE: {Utils.FortRiseSupport.Supported}".ToUpperInvariant(), 10, 500);
+            }
+
             var seatedPlayers = lobby.Players
                 .Where(player => player.RoomPeerId != peerId)
                 .ToArray();
@@ -2607,6 +2616,11 @@ namespace TF.EX.Domain.Services
             {
                 yield return $"{player.Name} IS PLAYING ON {player.Platform}";
             }
+
+            if (!string.IsNullOrEmpty(player.FortRiseVersion) && !Utils.FortRiseSupport.IsSupported(player.FortRiseVersion))
+            {
+                yield return $"{player.Name} IS ON FORTRISE {player.FortRiseVersion}";
+            }
         }
 
         public void QueueSpectatorNotice(string text)
@@ -2640,6 +2654,7 @@ namespace TF.EX.Domain.Services
             pendingRollcallLobby = null;
             modifiedFilesNotified.Clear();
             platformNotified.Clear();
+            fortRiseNotified.Clear();
             rollcallMembers = null;
         }
 

@@ -49,4 +49,8 @@
 		<Exec Command="xcopy /y &quot;$(TargetPath)&quot; &quot;C:\Program Files (x86)\Steam\steamapps\common\TowerFall&quot;" />
 	</Target>-->
 
+	<ItemGroup>
+		<EmbeddedResource Include="..\TF.EX.Core\meta.json" LogicalName="TF.EX.meta.json" Visible="false" />
+	</ItemGroup>
+
 </Project>

@@ -239,6 +239,8 @@ namespace TF.EX.Domain.Models.WebSocket
 
         public string Platform { get; set; } = "";
 
+        public string FortRiseVersion { get; set; } = "";
+
         public int? InputDelay { get; set; }
 
         public int LocalIndex { get; set; } = 0;
@@ -267,6 +269,7 @@ namespace TF.EX.Domain.Models.WebSocket
                 UseInstantReplay = UseInstantReplay,
                 HaveModifiedGameFiles = HaveModifiedGameFiles,
                 Platform = Platform,
+                FortRiseVersion = FortRiseVersion,
                 InputDelay = InputDelay,
                 LocalIndex = LocalIndex,
             };
