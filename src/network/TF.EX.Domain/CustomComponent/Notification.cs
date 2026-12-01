@@ -267,7 +267,7 @@ namespace TF.EX.Domain.CustomComponent
                 return;
             }
 
-            Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Matrix.Identity);
+            Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Matrix.CreateTranslation(-(int)menu.Camera.X, 0f, 0f));
 
             foreach (var notification in shown)
             {
