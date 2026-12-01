@@ -250,6 +250,35 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Render();
 
+            if (Scene is MainMenu)
+            {
+                return;
+            }
+
+            RenderBubble();
+        }
+
+        public static void RenderOnTop(MainMenu menu)
+        {
+            var shown = _lives.Where(notification => notification.Scene == menu && notification.Visible).ToList();
+
+            if (shown.Count == 0)
+            {
+                return;
+            }
+
+            Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Matrix.Identity);
+
+            foreach (var notification in shown)
+            {
+                notification.RenderBubble();
+            }
+
+            Draw.SpriteBatch.End();
+        }
+
+        private void RenderBubble()
+        {
             Draw.Texture(TFGame.MenuAtlas["variants/bubbleEdge"], Position, Color.White, Vector2.Zero, Vector2.One);
             for (int index = 1; index < length - 1; ++index)
             {
