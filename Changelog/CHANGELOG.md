@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.1] - 2026-12-04
+
+### Changed
+
+- Netplay: FortRise's asymmetrical ray grid fix is now always on online matches and replays
+- [Replay] Replays should now play back with the FortRise fixes they were recorded with (older replays play as if both fixes were off because there is no way to tell)
+
 ## [0.33.0] - 2026-12-01
 
 ### New

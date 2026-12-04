@@ -8,6 +8,7 @@ namespace TF.EX.Domain.Interop
         void SetRecordDriver(string ownerModName);
 
         void AddRecordingMod(string name, string[] dataKeys, string[] dataValues);
+        void SetRecordingModProvider(string name, Func<Dictionary<string, string>> data);
         void BeginRecording(int towerId, int mode, int versusMatchLength, string[] variants);
         void AddRecord(byte[] state, int[] inputs, int frame);
         void RemovePredictedRecords(int frame);
@@ -32,6 +33,7 @@ namespace TF.EX.Domain.Interop
 
         int GetLoadedReplayMode();
         string GetLoadedReplayGameMode();
+        Dictionary<string, string> GetLoadedModData(string name);
         string[] GetLoadedArcherNames();
         int ConsumeNextRecordFrame();
         int[] GetInputsAtFrame(int frame);

@@ -14,6 +14,8 @@ namespace TF.EX.Domain.Interop
 
         IInputDisplayerApi ResolveInputDisplayer();
 
+        IFortRiseBugfixesApi ResolveFortRiseBugfixes();
+
         IEnumerable<string> GetDesyncRiskMods();
     }
 }

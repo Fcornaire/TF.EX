@@ -46,6 +46,7 @@ namespace TF.EX
 
             TF.EX.Domain.Interop.ReplayApi.Current.SetRecordDriver(ModName);
             replayService.RegisterPlaybackCallbacks();
+            TF.EX.Domain.Interop.ReplayApi.Current.SetRecordingModProvider(TF.EX.Common.Interop.BugfixesApiData.Name, FortRiseBugfixesGuard.GetLiveRecordingFixes);
 
             TF.EX.Domain.Interop.ReplayApi.Current.SetHostCallbacks(
                 enabled =>

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MonoMod.Utils;
+using TF.EX.Common.Interop;
 using TF.EX.Domain.Context;
 using TF.EX.Domain.Extensions;
 using TF.EX.Domain.Interop;
@@ -63,6 +64,9 @@ namespace TF.EX.Domain.Services
             {
                 ReplayApi.Current.AddRecordingMod(mod.Name, mod.Data?.Keys.ToArray(), mod.Data?.Values.ToArray());
             }
+
+            var bugfixes = FortRiseBugfixesGuard.GetSessionRecordingFixes();
+            ReplayApi.Current.AddRecordingMod(BugfixesApiData.Name, bugfixes.Keys.ToArray(), bugfixes.Values.ToArray());
 
             ReplayApi.Current.BeginRecording(
                 CurrentTowerId(),
@@ -214,6 +218,7 @@ namespace TF.EX.Domain.Services
 
             _netplayManager.SetLocalSeat(localSeat);
             _netplayManager.SetReplayMode();
+            FortRiseBugfixesGuard.ForceRecordedFixes(ReplayApi.Current.GetLoadedModData(BugfixesApiData.Name));
 
             ExFlags.IsCaptureActive = true;
             ExFlags.IsReplayMode = true;
