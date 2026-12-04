@@ -4,13 +4,14 @@ using TF.Replay.Domain.Ports;
 
 namespace TF.Replay.Domain.Api
 {
-    public class TfReplayApi : ITfReplayApi
+    public class TfReplayApi(IReplayService replayService, Func<Interop.IModCollections> modCollections) : ITfReplayApi
     {
-        private readonly IReplayService _replayService;
-        private readonly Func<Interop.IModCollections> _modCollections;
+        private readonly IReplayService _replayService = replayService;
+        private readonly Func<Interop.IModCollections> _modCollections = modCollections;
 
-        private readonly List<ArcherInfo> _archers = new List<ArcherInfo>();
-        private readonly List<CustomMod> _mods = new List<CustomMod>();
+        private readonly List<ArcherInfo> _archers = [];
+        private readonly List<CustomMod> _mods = [];
+        private readonly Dictionary<string, Func<Dictionary<string, string>>> _modProviders = [];
 
         private bool? _fixedTimeStepBeforePlayback;
 
@@ -18,14 +19,7 @@ namespace TF.Replay.Domain.Api
         public Action<int> PlaybackStarted { get; private set; }
         public Action PlaybackStopped { get; private set; }
 
-        public TfReplayApi(IReplayService replayService, Func<Interop.IModCollections> modCollections)
-        {
-            _replayService = replayService;
-            _modCollections = modCollections;
-        }
-
         private Interop.ITfStateApi StateApi() => _modCollections?.Invoke()?.ResolveState();
-
 
         public int ApiVersion => 2;
 
@@ -52,12 +46,32 @@ namespace TF.Replay.Domain.Api
             _mods.Add(mod);
         }
 
+        public void SetRecordingModProvider(string name, Func<Dictionary<string, string>> data) => _modProviders[name] = data;
+
         public void BeginRecording(int towerId, int mode, int versusMatchLength, string[] variants)
         {
             _archers.Clear();
+            AddProvidedMods();
             _replayService.BeginRecording(towerId, mode, versusMatchLength,
-                variants ?? Array.Empty<string>(), _mods.ToList());
+                variants ?? [], [.. _mods]);
             _mods.Clear();
+        }
+
+        private void AddProvidedMods()
+        {
+            foreach (var (name, provider) in _modProviders)
+            {
+                if (_mods.Any(mod => mod.Name == name))
+                {
+                    continue;
+                }
+
+                var data = provider();
+                if (data != null)
+                {
+                    _mods.Add(new CustomMod { Name = name, Data = new Dictionary<string, string>(data) });
+                }
+            }
         }
 
         public void AddRecord(byte[] state, int[] inputs, int frame) => _replayService.AddRecord(state, inputs, frame);
@@ -166,6 +180,12 @@ namespace TF.Replay.Domain.Api
         public int GetLoadedReplayMode() => _replayService.GetReplay()?.Informations?.Mode ?? -1;
 
         public string GetLoadedReplayGameMode() => _replayService.GetReplay()?.Informations?.GameMode ?? "";
+
+        public Dictionary<string, string> GetLoadedModData(string name)
+        {
+            var data = _replayService.GetReplay()?.Informations?.Mods?.FirstOrDefault(mod => mod?.Name == name)?.Data;
+            return data == null ? null : new Dictionary<string, string>(data);
+        }
 
         public string[] GetLoadedArcherNames() => _replayService.ArcherNamesBySeat();
 
@@ -276,7 +296,7 @@ namespace TF.Replay.Domain.Api
 
         public void SetPlaybackStoppedCallback(Action onStopped) => PlaybackStopped = onStopped;
 
-        public void SetHostCallbacks(Action<bool> setInputEnabled, Action ensureFakeControllers,Action<string> notify, Func<string, string, string> launchReplay)
+        public void SetHostCallbacks(Action<bool> setInputEnabled, Action ensureFakeControllers, Action<string> notify, Func<string, string, string> launchReplay)
             => ServiceCollections.RegisterHost(setInputEnabled, ensureFakeControllers, notify, launchReplay);
     }
 }

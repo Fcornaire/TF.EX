@@ -47,6 +47,8 @@ namespace TF.EX.Core.Api
 
         public IInputDisplayerApi ResolveInputDisplayer() => Resolve<IInputDisplayerApi>(InputDisplayerApiData.Name);
 
+        public IFortRiseBugfixesApi ResolveFortRiseBugfixes() => Resolve<IFortRiseBugfixesApi>(BugfixesApiData.Name);
+
         private static bool IsNetplaySafe(string name)
         {
             return name.Equals("FortRise", StringComparison.OrdinalIgnoreCase)
@@ -91,11 +93,10 @@ namespace TF.EX.Core.Api
                 }
             }
 
-            return metas
+            return [.. metas
                 .Select(meta => meta.Name)
                 .Where(name => !exempt.Contains(name))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
+                .Distinct(StringComparer.OrdinalIgnoreCase)];
         }
 
         private T Resolve<T>(string modName) where T : class

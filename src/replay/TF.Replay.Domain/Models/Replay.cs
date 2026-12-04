@@ -10,7 +10,7 @@ namespace TF.Replay.Domain.Models
         public ReplayInfo Informations { get; set; }
 
         [Key(1)]
-        public List<Record> Record { get; set; } = new List<Record>();
+        public List<Record> Record { get; set; } = [];
 
         [IgnoreMember]
         public string FileName { get; set; }
@@ -39,7 +39,7 @@ namespace TF.Replay.Domain.Models
         public int Mode { get; set; }
 
         [Key(5)]
-        public IEnumerable<ArcherInfo> Archers { get; set; } = Enumerable.Empty<ArcherInfo>();
+        public IEnumerable<ArcherInfo> Archers { get; set; } = [];
 
         [Key(6)]
         public TimeSpan MatchLength { get; set; } = TimeSpan.Zero;
@@ -48,10 +48,10 @@ namespace TF.Replay.Domain.Models
         public int VersusMatchLength { get; set; } = 2;
 
         [Key(8)]
-        public ICollection<string> Variants { get; set; } = new List<string>();
+        public ICollection<string> Variants { get; set; } = [];
 
         [Key(9)]
-        public ICollection<CustomMod> Mods { get; set; } = new List<CustomMod>();
+        public ICollection<CustomMod> Mods { get; set; } = [];
 
         [Key(10)]
         public int PlayerCount { get; set; }
@@ -97,7 +97,7 @@ namespace TF.Replay.Domain.Models
         public string Name { get; set; }
 
         [Key(1)]
-        public Dictionary<string, string> Data { get; set; } = new Dictionary<string, string>();
+        public Dictionary<string, string> Data { get; set; } = [];
     }
 
     [MessagePackObject]
@@ -163,7 +163,7 @@ namespace TF.Replay.Domain.Models
     {
         public static ReplayVersion GetLatest()
         {
-            return Enum.GetValues(typeof(ReplayVersion)).Cast<ReplayVersion>().Max();
+            return Enum.GetValues<ReplayVersion>().Cast<ReplayVersion>().Max();
         }
     }
 

@@ -17,7 +17,6 @@ using TF.EX.Domain.Models;
 using TF.EX.Domain.Ports;
 using TF.EX.Domain.Ports.TF;
 using TF.EX.Domain.Services;
-using TF.EX.Patchs.FortRiseSpecifics;
 using TowerFall;
 
 namespace TF.EX.Patchs.Engine
@@ -886,8 +885,7 @@ namespace TF.EX.Patchs.Engine
         {
             var netplayManager = ServiceCollections.ResolveNetplayManager();
             var sessionActive = netplayManager.IsInit() || netplayManager.IsReplayMode() || netplayManager.IsTestMode();
-            FortRiseFixAsymmetricalRayGridCheckPatch.ShouldDisable = sessionActive;
-            FortRiseFixDuckingFallingObjectPatch.ShouldDisable = sessionActive;
+            FortRiseBugfixesGuard.Update(sessionActive);
 
             if (!sessionActive)
             {

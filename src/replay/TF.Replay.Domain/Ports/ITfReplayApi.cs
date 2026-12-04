@@ -11,6 +11,7 @@ namespace TF.Replay.Domain.Ports
         string GetRecordDriver();
 
         void AddRecordingMod(string name, string[] dataKeys, string[] dataValues);
+        void SetRecordingModProvider(string name, Func<Dictionary<string, string>> data);
 
         void BeginRecording(int towerId, int mode, int versusMatchLength, string[] variants);
         void AddRecord(byte[] state, int[] inputs, int frame);
@@ -40,6 +41,7 @@ namespace TF.Replay.Domain.Ports
 
         int GetLoadedReplayMode();
         string GetLoadedReplayGameMode();
+        Dictionary<string, string> GetLoadedModData(string name);
         string[] GetLoadedArcherNames();
 
         int[] GetInputsAtFrame(int frame);
