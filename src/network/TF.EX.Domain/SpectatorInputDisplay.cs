@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Monocle;
@@ -11,9 +10,9 @@ namespace TF.EX.Domain
     public static class SpectatorInputDisplay
     {
         private const float GuideY = 226f;
-        private const float GuideRight = 310f;
+        private const float GuideRight = 313f;
         private const float IconGap = 3f;
-        private const float EntryGap = 8f;
+        private const float EntryGap = 5f;
 
         private static readonly Dictionary<string, Subtexture> _icons = new Dictionary<string, Subtexture>();
 
@@ -21,11 +20,14 @@ namespace TF.EX.Domain
         private static bool _started;
         private static bool _guideHidden;
 
-        private static bool _toggleHeld;
-        private static bool _catchupHeld;
-        private static bool _brighterHeld;
-        private static bool _dimmerHeld;
-        private static bool _guideHeld;
+        public static bool CanShowNames { get; private set; }
+
+        private static bool _isToggleHeld;
+        private static bool _isCatchupHeld;
+        private static bool _isBrighterHeld;
+        private static bool _isDimmerHeld;
+        private static bool _isGuideHeld;
+        private static bool _isNamesHeld;
 
         public static void Feed(IList<Input> inputs, int frame)
         {
@@ -106,9 +108,9 @@ namespace TF.EX.Domain
             }
 
             DrawEntry("G", "HIDE", ref right);
-            DrawEntry("OemMinus", "OPACITY", ref right);
-            DrawEntry("OemPlus", "OPACITY", ref right);
+            DrawEntry(["OemMinus", "OemPlus"], "OPACITY", ref right);
             DrawEntry("I", api.IsEnabled ? "INPUTS ON" : "INPUTS OFF", ref right);
+            DrawEntry("N", CanShowNames ? "NAMES ON" : "NAMES OFF", ref right);
 
             var netplayManager = ServiceCollections.ResolveNetplayManager();
             DrawEntry("C", netplayManager.IsSpectatorCatchupEnabled() ? "GO DELAYED" : "GO LIVE", ref right);
@@ -116,19 +118,29 @@ namespace TF.EX.Domain
 
         private static void DrawEntry(string key, string label, ref float right)
         {
-            var labelWidth = TFGame.Font.MeasureString(label).X;
-            var icon = Icon(key);
-            var iconWidth = icon?.Width ?? 0f;
+            DrawEntry([key], label, ref right);
+        }
 
-            Draw.OutlineTextCentered(TFGame.Font, label,new Vector2(right - labelWidth / 2f, GuideY), Color.White, Color.Black);
+        private static void DrawEntry(string[] keys, string label, ref float right)
+        {
+            var labelWidth = TFGame.Font.MeasureString(label).X;
+
+            Draw.OutlineTextCentered(TFGame.Font, label, new Vector2(right - labelWidth / 2f, GuideY), Color.White, Color.Black);
 
             right -= labelWidth;
 
-            if (icon != null)
+            for (int i = keys.Length - 1; i >= 0; i--)
             {
+                var icon = Icon(keys[i]);
+
+                if (icon == null)
+                {
+                    continue;
+                }
+
                 right -= IconGap;
-                Draw.TextureCentered(icon, new Vector2(right - iconWidth / 2f, GuideY), Color.White);
-                right -= iconWidth;
+                Draw.TextureCentered(icon, new Vector2(right - icon.Width / 2f, GuideY), Color.White);
+                right -= icon.Width;
             }
 
             right -= EntryGap;
@@ -158,27 +170,32 @@ namespace TF.EX.Domain
 
         private static void Controls(IInputDisplayerApi api)
         {
-            if (Tapped(ref _toggleHeld, Keys.I))
+            if (Tapped(ref _isToggleHeld, Keys.I))
             {
                 api.SetEnabled(!api.IsEnabled);
             }
 
-            if (Tapped(ref _brighterHeld, Keys.OemPlus, Keys.Add))
+            if (Tapped(ref _isBrighterHeld, Keys.OemPlus, Keys.Add))
             {
                 api.StepOpacity(1f);
             }
 
-            if (Tapped(ref _dimmerHeld, Keys.OemMinus, Keys.Subtract))
+            if (Tapped(ref _isDimmerHeld, Keys.OemMinus, Keys.Subtract))
             {
                 api.StepOpacity(-1f);
             }
 
-            if (Tapped(ref _guideHeld, Keys.G))
+            if (Tapped(ref _isGuideHeld, Keys.G))
             {
                 _guideHidden = !_guideHidden;
             }
 
-            if (Tapped(ref _catchupHeld, Keys.C))
+            if (Tapped(ref _isNamesHeld, Keys.N))
+            {
+                CanShowNames = !CanShowNames;
+            }
+
+            if (Tapped(ref _isCatchupHeld, Keys.C))
             {
                 var netplayManager = ServiceCollections.ResolveNetplayManager();
                 netplayManager.SetSpectatorCatchup(!netplayManager.IsSpectatorCatchupEnabled());
