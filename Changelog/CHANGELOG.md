@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.33.2] - 2026-12-06
+
+### New
+
+- Spectating: can toggle showing every player's name
+
+### Changed
+
+- Netplay: player names reverted to vanilla behaviour (no more random names mid matches)
+
 ## [0.33.1] - 2026-12-04
 
 ### Changed

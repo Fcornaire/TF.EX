@@ -1,5 +1,4 @@
 ﻿using HarmonyLib;
-using Microsoft.Xna.Framework;
 using Monocle;
 using MonoMod.Utils;
 using System.Xml;
@@ -17,8 +16,6 @@ namespace TF.EX.Patchs.Scene
     {
         private const int HUD_LAYER = 4;
         private static Level clearedWaitingFor;
-
-        private static Random random = new();
 
         private static readonly Action<float> SetEngineTimeMult = StaticSetter<float>(nameof(Monocle.Engine.TimeMult));
         private static readonly Action<float> SetEngineDeltaTime = StaticSetter<float>(nameof(Monocle.Engine.DeltaTime));
@@ -77,11 +74,6 @@ namespace TF.EX.Patchs.Scene
                 SetEngineTimeMult?.Invoke(actualDelta * 60f);
                 SetEngineDeltaTime?.Invoke(actualDelta);
                 SetEngineDeltaTicks?.Invoke(Monocle.Engine.Instance.TargetElapsedTime.Ticks);
-            }
-
-            if (ExFlags.IsCaptureActive)
-            {
-                AddPlayersIndicators(__instance);
             }
 
             return true;
@@ -238,42 +230,6 @@ namespace TF.EX.Patchs.Scene
             var versusStartLayer = level.GetHUDLayer();
             var dynVersusStartLayer = DynamicData.For(versusStartLayer);
             dynVersusStartLayer.Invoke("UpdateEntityList");
-        }
-
-        private static void AddPlayersIndicators(Level self)
-        {
-            var players = self[GameTags.Player].ToArray();
-
-            float indicatorCounter = -1.0f;
-            var nextDouble = -1.0f;
-
-            foreach (TowerFall.Player player in players)
-            {
-                if (player.Indicator == null)
-                {
-                    if (nextDouble == -1.0f)
-                    {
-                        nextDouble = (float)random.NextDouble();
-                    }
-
-                    if (nextDouble <= 0.00025f)
-                    {
-                        if (indicatorCounter == -1.0f)
-                        {
-                            indicatorCounter = Monocle.Calc.Range(random, 500.0f, 200.0f);
-                        }
-
-                        var dynPlayer = DynamicData.For(player);
-                        var indicator = new PlayerIndicator(new Vector2(0f, -8f), player.PlayerIndex, false);
-                        var counter = DynamicData.For(DynamicData.For(indicator).Get<Counter>("showCounter"));
-                        counter.Set("counter", indicatorCounter);
-
-                        dynPlayer.Set("Indicator", indicator);
-
-                        player.Add(indicator);
-                    }
-                }
-            }
         }
 
         private static void RestorePauseMenuMusicVolume(Monocle.Scene oldScene)

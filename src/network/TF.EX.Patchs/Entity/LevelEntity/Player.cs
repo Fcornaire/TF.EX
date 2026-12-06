@@ -15,8 +15,6 @@ namespace TF.EX.Patchs.Entity.LevelEntity
     [HarmonyPatch(typeof(Player))]
     public class PlayerPatch
     {
-        private const float MINIMUM_DARKNESS_LEVEL = 0.5f;
-
         private static readonly BlendState BlendState = new() { ColorWriteChannels = ColorWriteChannels.None };
         private static readonly HashSet<string> CheckedHeads = [];
 
@@ -118,25 +116,33 @@ namespace TF.EX.Patchs.Entity.LevelEntity
             }
         }
 
-        [HarmonyPrefix]
+        [HarmonyPostfix]
         [HarmonyPatch("HUDRender")]
-        public static bool Player_HUDRender_Prefix(TowerFall.Player __instance)
+        public static void Player_HUDRender_Postfix(TowerFall.Player __instance, bool wrapped)
         {
-            if (!ExFlags.IsCaptureActive || __instance.Indicator == null || !ShouldHideIndicator(__instance))
+            if (!SpectatorInputDisplay.CanShowNames || wrapped || __instance.Indicator != null)
             {
-                return true;
+                return;
             }
 
-            __instance.ArrowHUD.Render();
+            var netplayManager = ServiceCollections.ResolveNetplayManager();
 
-            return false;
+            if (!netplayManager.IsSpectatorMode() || netplayManager.IsReplayMode())
+            {
+                return;
+            }
+
+            DrawNameplate(__instance, netplayManager.GetNameForSeat(__instance.PlayerIndex));
         }
 
-        private static bool ShouldHideIndicator(TowerFall.Player player)
+        private static void DrawNameplate(TowerFall.Player player, string name)
         {
-            var isDarkEnough = player.Level?.LightingLayer?.Alpha >= MINIMUM_DARKNESS_LEVEL;
+            var color = ArcherData.Archers[TFGame.Characters[player.PlayerIndex]].ColorA;
+            var position = player.Position + new Vector2(0f, -32f);
+            position.Y = Math.Max(10f, position.Y);
 
-            return player.InvisOpacity < 1f || (isDarkEnough && player.LightAlpha < 1f);
+            Draw.OutlineTextCentered(TFGame.Font, name, position + new Vector2(1f, 0f), color, 1.2f);
+            Draw.OutlineTextureCentered(TFGame.Atlas["versus/playerIndicator"], position + new Vector2(0f, 8f), color);
         }
     }
 }
