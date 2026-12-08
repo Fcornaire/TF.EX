@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0] - 2026-12-08
+
+### Changed
+
+- FortRise 5.5.0 is now required
+- EX changelog now shows up when entering Netplay instead of at game start
+
 ## [0.33.2] - 2026-12-06
 
 ### New
