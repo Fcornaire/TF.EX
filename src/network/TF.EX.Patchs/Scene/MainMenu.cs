@@ -87,6 +87,7 @@ namespace TF.EX.Patchs.Scene
         private static SeriesScreen seriesScreen = null;
         private static RankedMatchCard rankedCard;
         private static bool wasOnNetplayScreen;
+        private static MainMenu.MenuState changelogNextState = MainMenu.MenuState.Main;
         private static LobbyVarianText lobbyVarianText = null;
         private static List<VariantItem> variants = [];
         private static float variantsMaxY;
@@ -234,23 +235,33 @@ namespace TF.EX.Patchs.Scene
             {
                 value = Domain.Models.MenuState.Tutorial.ToTFModel();
             }
-            else if (Changelog.HasPending)
+        }
+
+        private static MainMenu.MenuState WithPendingChangelog(MainMenu.MenuState next)
+        {
+            if (!Changelog.HasPending)
             {
-                value = Domain.Models.MenuState.Changelog.ToTFModel();
+                return next;
             }
+
+            changelogNextState = next;
+            return Domain.Models.MenuState.Changelog.ToTFModel();
         }
 
         private static void HandleChangelog(MainMenu self, string name)
         {
             if (name == "Create")
             {
-                self.BackState = MainMenu.MenuState.Main;
+                var next = changelogNextState;
+                self.BackState = next;
 
-                var panel = new ChangelogPanel(Changelog.Pending, "WHAT'S NEW IN EX", () => self.State = MainMenu.MenuState.Main);
+                var panel = new ChangelogPanel(Changelog.Pending, "WHAT'S NEW IN EX", () => self.State = next);
                 self.Add(panel);
                 self.ToStartSelected = panel;
 
                 self.ButtonGuideA.SetDetails(MenuButtonGuide.ButtonModes.Confirm, "CONTINUE");
+
+                DynamicData.For(self).Invoke("TweenBGCameraToY", 1);
                 return;
             }
 
@@ -810,7 +821,7 @@ namespace TF.EX.Patchs.Scene
                     Engine.TFGamePatch.RequestNetplayEntry(self, () =>
                     {
                         WiderSetMenu.IsNetplayRequested = true;
-                        self.State = WiderSetMenu.SelectionState ?? Domain.Models.MenuState.NetplaySelect.ToTFModel();
+                        self.State = WithPendingChangelog(WiderSetMenu.SelectionState ?? Domain.Models.MenuState.NetplaySelect.ToTFModel());
                     });
                 })
                 {
@@ -1535,6 +1546,11 @@ namespace TF.EX.Patchs.Scene
             if (WiderSetMenu.IsSelectionState(self.OldState) || self.OldState == MainMenu.MenuState.Main)
             {
                 return self.OldState;
+            }
+
+            if (self.OldState.ToDomainModel() == Domain.Models.MenuState.Changelog)
+            {
+                return MainMenu.MenuState.Main;
             }
 
             return null;

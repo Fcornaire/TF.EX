@@ -1,4 +1,4 @@
-Compile-time reference assemblies for **FortRise 5.5.0-beta.7**, all libs here are stripped
+Compile-time reference assemblies for **FortRise 5.5.0**, all libs here are stripped
 
 | File                                            | Needed for                                  |
 | ----------------------------------------------- | ------------------------------------------- |

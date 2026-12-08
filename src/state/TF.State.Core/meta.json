@@ -1,11 +1,11 @@
 {
   "name": "TF.State",
-  "version": "0.33.2",
+  "version": "0.34.0",
   "displayName": "TF State",
   "description": "Game state capture and restore for TowerFall mods,exposes a byte[] snapshot API other mods build on",
   "author": "DShad",
   "dll": "TF.State.Core.dll",
   "priority": "High",
   "tags": ["Library", "API"],
-  "dependencies": [{ "name": "FortRise", "version": "=5.5.0-beta.7" }]
+  "dependencies": [{ "name": "FortRise", "version": "=5.5.0" }]
 }
