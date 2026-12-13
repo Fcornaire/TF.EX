@@ -525,6 +525,11 @@ namespace TF.EX.Patchs.Engine
                 return "ONLINE PLAY REQUIRES THE DARK WORLD DLC";
             }
 
+            if (!FortRiseBugfixesGuard.IsAvailable)
+            {
+                return "FORTRISE.BUGFIXES NOT LOADED, RESTART THE GAME";
+            }
+
             var autoUpdater = ServiceCollections.ResolveAutoUpdater();
 
             return autoUpdater.IsStatusFresh() ? GetVersionRefusal(autoUpdater) : null;

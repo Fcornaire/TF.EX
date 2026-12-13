@@ -14,8 +14,11 @@ namespace TF.EX.Domain
         };
 
         private static Dictionary<string, bool> _own;
+        private static bool _hasWarnedMissingApi;
 
         public static bool IsForced => _own != null;
+
+        public static bool IsAvailable => ResolveApi() != null;
 
         public static void Update(bool isSessionActive)
         {
@@ -89,9 +92,10 @@ namespace TF.EX.Domain
         private static IFortRiseBugfixesApi ResolveApi()
         {
             var api = ServiceCollections.ResolveModCollections()?.ResolveFortRiseBugfixes();
-            if (api == null)
+            if (api == null && !_hasWarnedMissingApi)
             {
-                ServiceCollections.ResolveLogger().LogWarning("FortRise.Bugfixes API not found ???");
+                _hasWarnedMissingApi = true;
+                ServiceCollections.ResolveLogger().LogWarning("FortRise.Bugfixes API not found");
             }
 
             return api;

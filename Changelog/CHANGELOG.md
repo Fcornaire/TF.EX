@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.34.1] - 2026-12-13
+
+### Changed
+
+- Netplay: EX will check if FortRise.Bugfixes was properly loaded
+
 ## [0.34.0] - 2026-12-08
 
 ### Changed
