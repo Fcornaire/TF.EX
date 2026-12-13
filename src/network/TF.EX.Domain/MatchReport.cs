@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using TF.EX.Domain.Models;
-using TowerFall;
 
 namespace TF.EX.Domain
 {
@@ -38,11 +37,9 @@ namespace TF.EX.Domain
                 return;
             }
 
-            var kind = _hasDesynced ? "desync" : IsMatchUnfinished() ? "disconnect" : null;
-
-            if (kind != null)
+            if (_hasDesynced)
             {
-                _ = Task.Run(() => Upload(group, kind, replayPath, null));
+                _ = Task.Run(() => Upload(group, "desync", replayPath, null));
             }
         }
 
@@ -80,11 +77,6 @@ namespace TF.EX.Domain
             _group = null;
 
             return group;
-        }
-
-        private static bool IsMatchUnfinished()
-        {
-            return TFGame.Instance?.Scene is Level level && level.Session.GetWinner() == -1;
         }
 
         private static async Task Upload(string group, string kind, string replayPath, string exceptionText)
