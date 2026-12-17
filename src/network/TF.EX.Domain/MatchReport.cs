@@ -111,6 +111,8 @@ namespace TF.EX.Domain
                     archive.CreateEntryFromFile(replayPath, $"{name}_{Path.GetFileName(replayPath)}", CompressionLevel.SmallestSize);
                 }
 
+                Externals.NativeLog.Flush();
+
                 var log = ReadCurrentLog();
 
                 if (log != null)

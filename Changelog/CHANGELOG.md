@@ -5,6 +5,11 @@
 ### Changed
 
 - Netplay: EX will check if FortRise.Bugfixes was properly loaded
+- Netplay: the logs now also include the connection logs (help debug)
+
+### Fixed
+
+- Netplay: a player losing the connection to the server mid match should no longer break the match
 
 ## [0.34.0] - 2026-12-08
 

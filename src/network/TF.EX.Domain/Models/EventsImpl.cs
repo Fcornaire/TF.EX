@@ -1,5 +1,4 @@
-﻿using System;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using TF.EX.Domain.Externals;
 
 namespace TF.EX.Domain.Models
@@ -27,7 +26,7 @@ namespace TF.EX.Domain.Models
             _events = new string[events.len];
             for (int i = 0; i < events.len; i++)
             {
-                _events[i] = Marshal.PtrToStringAnsi(c_strings[i]);
+                _events[i] = Marshal.PtrToStringUTF8(c_strings[i]);
             }
         }
 
@@ -50,7 +49,7 @@ namespace TF.EX.Domain.Models
 
     public static class EventsStructExtension
     {
-        public static EventsImpl ToModel(this Events eventStruct) => new EventsImpl(eventStruct);
+        public static EventsImpl ToModel(this Events eventStruct) => new(eventStruct);
 
     }
 

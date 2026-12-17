@@ -52,11 +52,13 @@ namespace TF.EX.Patchs.Entity.HUD
             {
                 _reassignTarget = __instance;
 
+                var matchmakingService = ServiceCollections.ResolveMatchmakingService();
+                matchmakingService.LeaveLobbyIfLost();
+
                 TowerFall.PlayerInput.AssignInputs();
                 MenuInput.UpdateInputs();
                 ServiceCollections.ResolveInputService().RebindLocalInput();
 
-                var matchmakingService = ServiceCollections.ResolveMatchmakingService();
                 var level = __instance.Scene as TowerFall.Level;
 
                 var (stats, tower) = MatchStatsReport.Take();
