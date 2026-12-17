@@ -6,6 +6,7 @@
 
 - Netplay: EX will check if FortRise.Bugfixes was properly loaded
 - Netplay: the logs now also include the connection logs (help debug)
+- Netplay: updated the library used for direct connections (which comes with many connection fixes)
 
 ### Fixed
 
