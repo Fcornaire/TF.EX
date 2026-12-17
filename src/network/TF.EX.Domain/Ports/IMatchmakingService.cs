@@ -58,6 +58,8 @@ namespace TF.EX.Domain.Ports
         Task LeaveLobby(Action onSuccess, Action onFail);
         bool IsInUnfinishedRankedGame();
         void LeaveRankedGameOnLinkLost(string message);
+        void UpdateLostLobby();
+        void LeaveLobbyIfLost();
         void ResetPeer();
         bool IsLobbyReady();
         bool IsLobbyFull();

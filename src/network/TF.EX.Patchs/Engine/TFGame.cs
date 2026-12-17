@@ -166,7 +166,10 @@ namespace TF.EX.Patchs.Engine
             var syncTestUtilsService = ServiceCollections.ResolveSyncTestUtilsService();
             var logger = ServiceCollections.ResolveLogger();
 
+            NativeLog.Flush();
+
             var matchmakingService = ServiceCollections.ResolveMatchmakingService();
+            matchmakingService.UpdateLostLobby();
             matchmakingService.DrainGameThreadActions();
             matchmakingService.UpdateNoContestOfferClock();
             matchmakingService.StartOrStopPingMeasurementIfNeeded(__instance.Scene is TowerFall.MainMenu && !netplayManager.IsInit());

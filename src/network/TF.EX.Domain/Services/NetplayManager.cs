@@ -101,6 +101,7 @@ namespace TF.EX.Domain.Services
         private NetworkStats _networkStats;
         private IReadOnlyDictionary<int, NetworkStats> _networkStatsPerSeat = new Dictionary<int, NetworkStats>();
         private bool _supportsPerSeatStats = true;
+        private bool _isLinkInterrupted;
         private const string UnknownPlayerName = "PLAYER";
         private int? _sessionInputDelay;
         private CancellationTokenSource _cancellationTokenSource;
@@ -422,6 +423,8 @@ namespace TF.EX.Domain.Services
             {
                 if (_events.Any(s => s.Contains(Event.NetworkInterrupted.ToString())))
                 {
+                    _isLinkInterrupted = true;
+
                     if (!ServiceCollections.ResolveMatchmakingService().GetOwnLobby().IsEmpty)
                     {
                         Notification.Create(TFGame.Instance.Scene, "Trying to re sync", 10, 300, false, true);
@@ -430,6 +433,7 @@ namespace TF.EX.Domain.Services
 
                 if (_events.Any(s => s.Contains(Event.NetworkResumed.ToString())))
                 {
+                    _isLinkInterrupted = false;
                     Notification.Clear(TFGame.Instance.Scene, 4);
                 }
 
@@ -441,6 +445,7 @@ namespace TF.EX.Domain.Services
 
                 if (_events.Any(s => s.Contains(Event.Disconnected.ToString())))
                 {
+                    _isLinkInterrupted = false;
                     Notification.Clear(TFGame.Instance.Scene, 4);
 
                     if (!IsDisconnected()
@@ -807,6 +812,16 @@ namespace TF.EX.Domain.Services
             return _isInit && IsDisconnected();
         }
 
+        public bool HasRunningSession()
+        {
+            return IsInit() && IsSynchronized();
+        }
+
+        public bool IsLinkInterrupted()
+        {
+            return _isLinkInterrupted;
+        }
+
         public void PublishCaptureFlag()
         {
             ExFlags.IsCaptureActive = _netplayModeInternal == NetplayMode.Replay || (_netplayModeInternal != NetplayMode.Uninitialized && !(_isInitInternal && IsDisconnected()));
@@ -924,6 +939,7 @@ namespace TF.EX.Domain.Services
                 _networkStats = new NetworkStats();
                 _isRollbackFrame = false;
                 _framesAhead = 0;
+                _isLinkInterrupted = false;
                 _isUpdating = false;
                 _gameContext.Reset();
 

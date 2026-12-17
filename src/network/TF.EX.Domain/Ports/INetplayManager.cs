@@ -19,6 +19,10 @@ namespace TF.EX.Domain.Ports
 
         bool HasSessionDisconnected();
 
+        bool HasRunningSession();
+
+        bool IsLinkInterrupted();
+
         void PublishCaptureFlag();
 
         StatusImpl AdvanceFrame(Input input);

@@ -30,6 +30,9 @@ namespace TF.EX.Domain.Externals
         public static extern void netplay_events_free(Events events);
 
         [DllImport("ggrs_ffi")]
+        public static extern Events netplay_logs();
+
+        [DllImport("ggrs_ffi")]
         public static extern Status netplay_advance_frame(Input input);
 
         [DllImport("ggrs_ffi")]

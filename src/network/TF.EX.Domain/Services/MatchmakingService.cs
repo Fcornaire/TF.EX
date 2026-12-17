@@ -106,6 +106,12 @@ namespace TF.EX.Domain.Services
 
         private string abandonedRoomId = null;
 
+        private static readonly TimeSpan ServerSilenceLimit = TimeSpan.FromSeconds(18);
+        private DateTime lastServerMessageAt = DateTime.MinValue;
+        private Lobby lostLobby = null;
+        private string lostLobbyNotice = string.Empty;
+        private bool isLeaveDue;
+
         private string pingMeasurementUrl = null;
         private string relayPingMeasurementUrl = null;
         private string measuredPingStatsRoomId = null;
@@ -190,6 +196,7 @@ namespace TF.EX.Domain.Services
 
                             var data = ms.ToArray();
                             var message = System.Text.Encoding.UTF8.GetString(data, 0, data.Length);
+                            lastServerMessageAt = DateTime.UtcNow;
 
                             await HandleMessageContents(message);
                         }
@@ -1265,6 +1272,12 @@ namespace TF.EX.Domain.Services
                 return;
             }
 
+            if (lostLobby != null && lobby.RoomId == lostLobby.RoomId)
+            {
+                ownLobby = lostLobby;
+                return;
+            }
+
             if (LeaveNoContestAgreedInGame(lobby, previous))
             {
                 return;
@@ -1301,28 +1314,17 @@ namespace TF.EX.Domain.Services
                     && !lobby.Spectators.Any(spectator => spectator.RoomPeerId == peerId)
                     && level.Session.GetWinner() == -1;
 
-                Sounds.ui_invalid.Play();
-                if (!isRankedGameAborted)
-                {
-                    Notification.Create(TFGame.Instance.Scene, "All players left...", 10, 500);
-                }
-
-                Task.Run(() => SendLeaveLobby());
-                ServiceCollections.ResolveReplayService().Export();
-
-                abandonedRoomId = lobby.RoomId;
-                ownLobby = new Lobby();
-
-                _inputService.EnableAllControllers();
-                _inputService.EnsureRemoteController(Math.Max(2, ownLobby.Players.Count));
-                _inputService.EnsureEveryControllerSlot();
-
-                ResetPeer();
-
                 if (isRankedGameAborted)
                 {
+                    Sounds.ui_invalid.Play();
+                    Task.Run(() => SendLeaveLobby());
+                    ForgetLobby(lobby.RoomId);
                     ExitToRankedMenu(level);
+
+                    return;
                 }
+
+                LoseLobby(lobby, previous, "All players left...", shouldLeave: true);
 
                 return;
             }
@@ -1330,6 +1332,13 @@ namespace TF.EX.Domain.Services
             //Leave if host left
             if (!lobby.Players.Any(pl => pl.IsHost) && !(lobby.IsAwaitingPlayers && TFGame.Instance.Scene is MainMenu))
             {
+                if (TFGame.Instance.Scene is Level)
+                {
+                    LoseLobby(lobby, previous, lobby.IsSpectatorHosted ? "All players left..." : "Host left the game...", shouldLeave: lobby.IsSpectatorHosted);
+
+                    return;
+                }
+
                 abandonedRoomId = lobby.RoomId;
 
                 if (lobby.IsSpectatorHosted)
@@ -1340,14 +1349,6 @@ namespace TF.EX.Domain.Services
                 if (TFGame.Instance.Scene is MainMenu)
                 {
                     (TFGame.Instance.Scene as MainMenu).State = Domain.Models.MenuState.NetplaySelect.ToTFModel();
-                    ownLobby = new Lobby();
-                }
-
-                if (TFGame.Instance.Scene is Level)
-                {
-                    Sounds.ui_invalid.Play();
-                    Notification.Create(TFGame.Instance.Scene, lobby.IsSpectatorHosted ? "All players left..." : "Host left the game...");
-                    ServiceCollections.ResolveReplayService().Export();
                     ownLobby = new Lobby();
                 }
 
@@ -1421,6 +1422,87 @@ namespace TF.EX.Domain.Services
             ResendSkinToNewMembers(lobby);
 
             UpdateOwnLobby(lobby);
+        }
+
+        private void LoseLobby(Lobby lobby, Lobby previous, string notice, bool shouldLeave)
+        {
+            lostLobby = previous.RoomId == lobby.RoomId ? previous : lobby;
+            lostLobbyNotice = notice;
+            isLeaveDue = shouldLeave;
+            ownLobby = lostLobby;
+
+            if (_netplayManager.HasRunningSession())
+            {
+                _logger.LogDebug<MatchmakingService>($"Lobby lost : {notice}");
+            }
+
+            UpdateLostLobby();
+        }
+
+        public void UpdateLostLobby()
+        {
+            if (lostLobby == null)
+            {
+                return;
+            }
+
+            if (TFGame.Instance.Scene is MainMenu)
+            {
+                lostLobby = null;
+                return;
+            }
+
+            var isMatchRunning = _netplayManager.HasRunningSession();
+
+            if (isLeaveDue && (!isMatchRunning || _netplayManager.IsLinkInterrupted()))
+            {
+                isLeaveDue = false;
+                _logger.LogDebug<MatchmakingService>("Leaving the lost lobby");
+                Task.Run(() => SendLeaveLobby());
+            }
+
+            if (isMatchRunning || TFGame.Instance.Scene is not Level level)
+            {
+                return;
+            }
+
+            _logger.LogDebug<MatchmakingService>("Match ended");
+
+            Sounds.ui_invalid.Play();
+            Notification.Clear(level, 4);
+            Notification.Create(level, lostLobbyNotice, 10, 500);
+            ForgetLobby(lostLobby.RoomId);
+        }
+
+        public void LeaveLobbyIfLost()
+        {
+            if (lostLobby == null && !ownLobby.IsEmpty && IsServerSilent())
+            {
+                LoseLobby(ownLobby, ownLobby, CONNECTION_LOST_MESSAGE, shouldLeave: true);
+                return;
+            }
+
+            UpdateLostLobby();
+        }
+
+        private bool IsServerSilent()
+        {
+            return !IsConnectedToServer() || DateTime.UtcNow - lastServerMessageAt > ServerSilenceLimit;
+        }
+
+        private void ForgetLobby(string roomId)
+        {
+            ServiceCollections.ResolveReplayService().Export();
+
+            abandonedRoomId = roomId;
+            lostLobby = null;
+            ownLobby = new Lobby();
+
+            _inputService.EnableAllControllers();
+            _inputService.EnsureRemoteController(2);
+            _inputService.EnsureEveryControllerSlot();
+
+            ResetPeer();
         }
 
         private bool IsNoContestAgreed(Lobby lobby, Lobby previous)
@@ -2150,6 +2232,7 @@ namespace TF.EX.Domain.Services
         public void UpdateOwnLobby(Domain.Models.WebSocket.Lobby lobby)
         {
             abandonedRoomId = null;
+            lostLobby = null;
 
             NormaliseSeats(lobby.Players);
             NormaliseSeats(lobby.MatchPlayers);
@@ -2650,6 +2733,7 @@ namespace TF.EX.Domain.Services
             hasHostStartedMatch = false;
             isMatchEndReported = false;
             ownLobby = new Lobby();
+            lostLobby = null;
             previousPlayersCount = 1;
             pendingRollcallLobby = null;
             modifiedFilesNotified.Clear();
