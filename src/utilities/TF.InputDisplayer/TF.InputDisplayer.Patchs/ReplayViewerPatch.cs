@@ -20,6 +20,8 @@ namespace TF.InputDisplayer.Patchs
 
         private static ReplayData _replayData;
 
+        private static int[] _ticks;
+
         internal static bool Active => DisplayOptions.Enabled && DisplayOptions.ShowInInstantReplay;
 
         internal static void Render(ReplayViewer viewer, bool outside)
@@ -36,13 +38,17 @@ namespace TF.InputDisplayer.Patchs
                 return;
             }
 
+            var hasTicks = _ticks != null && TickHistory.Current != null;
+            var history = hasTicks ? TickHistory.Current : _history;
+            var frame = hasTicks ? _ticks[FrameMarker(viewer)] : FrameMarker(viewer);
+
             if (outside)
             {
-                InputDisplay.RenderOutside(_history, FrameMarker(viewer));
+                InputDisplay.RenderOutside(history, frame);
             }
             else
             {
-                InputDisplay.RenderInside(_history, FrameMarker(viewer), -(ScreenBounds.WideOffset?.Invoke() ?? 0f));
+                InputDisplay.RenderInside(history, frame, -(ScreenBounds.WideOffset?.Invoke() ?? 0f));
             }
         }
 
@@ -74,6 +80,7 @@ namespace TF.InputDisplayer.Patchs
 
             _replayData = data;
             _ready = false;
+            _ticks = null;
 
             var frames = data?.Frames;
 
@@ -81,6 +88,8 @@ namespace TF.InputDisplayer.Patchs
             {
                 return;
             }
+
+            _ticks = TickHistory.GetTicksFrom(frames);
 
             _history.Begin(InputHistory.MaxSeats);
 
@@ -96,7 +105,7 @@ namespace TF.InputDisplayer.Patchs
                 for (int seat = 0; seat < InputHistory.MaxSeats; seat++)
                 {
                     var state = seat < input.Length ? input[seat] : default;
-                    var packed = InputPacker.Pack(state.MoveX, state.MoveY, state.JumpCheck, state.ShootCheck, state.AltShootCheck, state.DodgeCheck,state.JumpPressed, state.ShootPressed, state.AltShootPressed, state.DodgePressed);
+                    var packed = InputPacker.Pack(state.MoveX, state.MoveY, state.JumpCheck, state.ShootCheck, state.AltShootCheck, state.DodgeCheck, state.JumpPressed, state.ShootPressed, state.AltShootPressed, state.DodgePressed);
                     _history.Push(frame, seat, packed);
                 }
             }

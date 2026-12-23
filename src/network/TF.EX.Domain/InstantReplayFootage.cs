@@ -73,8 +73,10 @@ namespace TF.EX.Domain
             }
 
             var frame = (int)level.FrameCounter;
-            _inputs[frame] = [.. ServiceCollections.ResolveInputService().GetCurrentInputs()];
+            var inputs = ServiceCollections.ResolveInputService().GetCurrentInputs().ToArray();
+            _inputs[frame] = inputs;
             _timeRates[frame] = TFGame.TimeRate;
+            SpectatorInputDisplay.Feed(inputs, frame);
 
             if (frame % KeyframeStride == 0)
             {

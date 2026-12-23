@@ -131,6 +131,7 @@ namespace TF.EX.Patchs
 
             StateApi.Current.SetInstantReplay(isExMatch && doesEveryoneUseInstantReplay);
             InstantReplayFootage.ResetMatch();
+            SpectatorInputDisplay.Stop();
         }
 
         [HarmonyPostfix]

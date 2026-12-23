@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Monocle;
 using TF.InputDisplayer.Domain;
 using TowerFall;
 
@@ -11,6 +12,11 @@ namespace TF.InputDisplayer.Patchs
         [HarmonyPatch("Record")]
         public static void ReplayFrame_Record(ReplayFrame __instance)
         {
+            if (Engine.Instance?.Scene is Level level)
+            {
+                TickHistory.Mark(__instance, (int)level.FrameCounter);
+            }
+
             if (!DisplayOptions.Enabled || !DisplayOptions.ShowInInstantReplay)
             {
                 return;

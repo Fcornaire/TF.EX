@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.34.2] - 2026-12-23
+
+### Fixed
+
+- [InputDisplayer] Netplay: the inputs shown during the instant replay should now match the ones actually played
+
 ## [0.34.1] - 2026-12-13
 
 ### Changed
