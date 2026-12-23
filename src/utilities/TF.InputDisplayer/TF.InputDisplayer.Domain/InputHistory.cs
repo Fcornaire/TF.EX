@@ -32,6 +32,8 @@ namespace TF.InputDisplayer.Domain
 
         public bool HasFrames => _frameCount > 0;
 
+        public bool DoesCovers(int frame) => frame >= 0 && frame < _frameCount;
+
         public void Begin(int seatCount)
         {
             _seatCount = Math.Clamp(seatCount, 0, MaxSeats);

@@ -21,6 +21,15 @@ namespace TF.InputDisplayer.Domain.Api
         {
             _history.Begin(seatCount);
             _active = seatCount > 0;
+
+            if (_active)
+            {
+                TickHistory.Begin(_history);
+            }
+            else
+            {
+                TickHistory.End();
+            }
         }
 
         public void PushSeat(int frame, int seat, int moveX, int moveY, bool jump, bool shoot, bool altShoot, bool dodge, bool jumpPressed, bool shootPressed, bool altShootPressed, bool dodgePressed)
@@ -50,6 +59,7 @@ namespace TF.InputDisplayer.Domain.Api
         public void EndSession()
         {
             _active = false;
+            TickHistory.End();
             RenderQueue.Clear();
             _history.Begin(0);
         }
