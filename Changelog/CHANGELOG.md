@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.36.1] - 2026-12-24
+
+### Fixed
+
+- Ranked: the rating graph on the player profile is now drawn correctly (oops)
+
 ## [0.36.0] - 2026-12-24
 
 ### New
