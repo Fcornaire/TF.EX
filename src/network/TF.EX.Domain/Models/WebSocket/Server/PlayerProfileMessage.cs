@@ -58,6 +58,9 @@ namespace TF.EX.Domain.Models.WebSocket.Server
         [DataMember(Name = "casual_months")]
         public List<MonthSummary> CasualMonths { get; set; } = [];
 
+        [DataMember(Name = "ratings")]
+        public List<int> Ratings { get; set; } = [];
+
         [DataMember(Name = "archers")]
         public List<ArcherPlays> Archers { get; set; } = [];
 

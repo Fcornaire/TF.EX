@@ -1037,7 +1037,7 @@ namespace TF.EX.Patchs.Scene
             banner.Track(() => queue.Selected, RANKED_QUEUE_BANNER_TITLE, RANKED_QUEUE_BANNER_LINES);
             banner.Track(() => leaderboard.Selected, LEADERBOARD_BANNER_TITLE, LEADERBOARD_BANNER_LINES);
 
-            var ratingBadge = new RankedRatingBadge(new Vector2(160f, 80f));
+            var ratingBadge = new RankedRatingBadge(new Vector2(160f, 74f));
             ServiceCollections.ResolveMatchmakingService().RequestRankedRating(ratingBadge.Show);
 
             self.Add(new TowerFall.MenuItem[] { queue, leaderboard, ratingBadge, banner });
