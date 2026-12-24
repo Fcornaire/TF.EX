@@ -461,7 +461,7 @@ namespace TF.EX.Domain.CustomComponent
 
             for (var index = 1; index < _graphPoints.Count; index++)
             {
-                Draw.Line(PositionOf(_graphPoints[^1]), PositionOf(_graphPoints[index]), TitleColor);
+                Draw.Line(PositionOf(_graphPoints[index - 1]), PositionOf(_graphPoints[index]), TitleColor);
             }
 
             var end = PositionOf(_graphPoints[^1]);
