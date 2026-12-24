@@ -49,12 +49,18 @@ namespace TF.EX.Domain.CustomComponent
         private const float WinsX = ContentLeft + 166f;
         private const float KillsX = ContentLeft + 211f;
 
+        private const float GraphLeft = ContentLeft + 26f;
+        private const float GraphRight = ContentRight - 2f;
+        private const float GraphTop = ContentTop + 20f;
+        private const float GraphHeight = 112f;
+
         private const int OverviewPage = 0;
         private const int AwardsPage = 1;
         private const int MonthsPage = 2;
-        private const int PageCount = 3;
+        private const int PageCount = 4;
         private const int ShownCount = 3;
         private const int ShownMonths = 9;
+        private const int MaxGraphPoints = 60;
         private const float FramesPerSecond = 60f;
         private const string ConsolationPrizeName = "Consolation Prize";
 
@@ -90,6 +96,7 @@ namespace TF.EX.Domain.CustomComponent
         private PlayerProfile _profile;
         private int _page;
         private MonthFilter _monthFilter = MonthFilter.All;
+        private List<(int Series, int Rating)> _graphPoints = [];
 
         public PlayerProfilePanel(Action onFailed) : base(new Vector2(160f, PanelY))
         {
@@ -114,6 +121,7 @@ namespace TF.EX.Domain.CustomComponent
             {
                 AddAwardIcons();
                 AddTowerGraphics();
+                _graphPoints = FindKeyMoments([.. (loaded.Ratings ?? []).Select((rating, index) => (index, rating))]);
             }
         }
 
@@ -241,8 +249,11 @@ namespace TF.EX.Domain.CustomComponent
                     DrawAwards();
                     DrawRecords();
                     break;
-                default:
+                case MonthsPage:
                     DrawMonths();
+                    break;
+                default:
+                    DrawRatings();
                     break;
             }
 
@@ -422,6 +433,88 @@ namespace TF.EX.Domain.CustomComponent
                 MonthFilter.Casual => _profile.CasualMonths,
                 _ => _profile.Months,
             };
+        }
+
+        private void DrawRatings()
+        {
+            if (_graphPoints.Count < 2)
+            {
+                DrawMessage("NOT RANKED YET");
+                return;
+            }
+
+            var seriesCount = _graphPoints[^1].Series;
+            DrawText($"{seriesCount} SERIES", 160f, ContentTop, MutedColor, 0.5f);
+
+            var highest = _graphPoints.Max(point => point.Rating);
+            var lowest = _graphPoints.Min(point => point.Rating);
+            var step = (GraphRight - GraphLeft) / seriesCount;
+
+            Vector2 PositionOf((int Series, int Rating) point) => new(GraphLeft + point.Series * step, RatingY(point.Rating, lowest, highest));
+
+            DrawRatingLevel(highest, RatingY(highest, lowest, highest));
+
+            if (lowest != highest)
+            {
+                DrawRatingLevel(lowest, RatingY(lowest, lowest, highest));
+            }
+
+            for (var index = 1; index < _graphPoints.Count; index++)
+            {
+                Draw.Line(PositionOf(_graphPoints[^1]), PositionOf(_graphPoints[index]), TitleColor);
+            }
+
+            var end = PositionOf(_graphPoints[^1]);
+            Draw.Rect(end.X - 1f, end.Y - 1f, 3f, 3f, Color.White);
+        }
+
+        /// <summary>
+        ///  LTTB implementation to retain few points while keeping the overall shape
+        /// </summary>
+        private static List<(int Series, int Rating)> FindKeyMoments(List<(int Series, int Rating)> points)
+        {
+            if (points.Count <= MaxGraphPoints)
+            {
+                return points;
+            }
+
+            var sliceCount = MaxGraphPoints - 2;
+            var sliceSize = (points.Count - 2) / (double)sliceCount;
+            var keyMoments = new List<(int Series, int Rating)> { points[0] };
+
+            int SliceStart(int slice) => Math.Min(1 + (int)(slice * sliceSize), points.Count);
+
+            for (var slice = 0; slice < sliceCount; slice++)
+            {
+                var start = SliceStart(slice);
+                var end = SliceStart(slice + 1);
+                var next = points.GetRange(end, SliceStart(slice + 2) - end);
+                var nextSeries = next.Average(point => point.Series);
+                var nextRating = next.Average(point => point.Rating);
+                var (Series, Rating) = keyMoments[^1];
+
+                keyMoments.Add(points.GetRange(start, end - start).MaxBy(point =>
+                Math.Abs((Series - nextSeries) * (point.Rating - Rating) - (Series - point.Series) * (nextRating - Rating))));
+            }
+
+            keyMoments.Add(points[^1]);
+            keyMoments.Add(points.MaxBy(point => point.Rating));
+            keyMoments.Add(points.MinBy(point => point.Rating));
+
+            return [.. keyMoments.Distinct().OrderBy(point => point.Series)];
+        }
+
+        private static void DrawRatingLevel(int rating, float y)
+        {
+            Draw.OutlineTextJustify(TFGame.Font, rating.ToString(), new Vector2(ContentLeft, y), MutedColor, Color.Black, new Vector2(0f, 0.5f));
+            Draw.Rect(GraphLeft, y, GraphRight - GraphLeft, 1f, TitleColor * 0.35f);
+        }
+
+        private static float RatingY(int rating, int lowest, int highest)
+        {
+            return lowest == highest
+                ? GraphTop + GraphHeight / 2f
+                : GraphTop + (highest - rating) * GraphHeight / (highest - lowest);
         }
 
         private void DrawPager()

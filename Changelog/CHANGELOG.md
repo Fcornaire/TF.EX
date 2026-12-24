@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.36.0] - 2026-12-24
+
+### New
+
+- Ranked: the player profile now has a graph of the rating evolution (check page 4)
+
 ## [0.35.0] - 2026-12-24
 
 ### New

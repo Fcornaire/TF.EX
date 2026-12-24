@@ -7,7 +7,7 @@ namespace TF.EX.Domain.CustomComponent
 {
     public class RankedRatingBadge : TowerFall.MenuItem
     {
-        private const float LineGap = 12f;
+        private const float LineGap = 10f;
 
         private static readonly Color LabelColor = Calc.HexToColor("FFDC6B");
 
@@ -55,8 +55,7 @@ namespace TF.EX.Domain.CustomComponent
 
             DrawLine("UNRANKED", -LineGap, LabelColor, 1f);
             DrawLine(rankedRating.SeriesLeft.ToString(), 0f, Color.White, 2f);
-            DrawLine("SERIES", LineGap, LabelColor, 1f);
-            DrawLine("TO PLAY", LineGap + 8f, LabelColor, 1f);
+            DrawLine("SERIES LEFT", LineGap, LabelColor, 1f);
         }
 
         public override void TweenIn()
