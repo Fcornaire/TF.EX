@@ -88,6 +88,9 @@ namespace TF.EX.Domain.Services
         private Action<PlayerProfile> onPlayerProfile;
         private int? pendingProfileRank;
 
+        private Action<RankedRating> onRankedRating;
+        private Task<bool> backgroundConnect = Task.FromResult(true);
+
         private static readonly Microsoft.Xna.Framework.Color EnabledTint = new(205, 245, 205);
         private static readonly Microsoft.Xna.Framework.Color DisabledTint = new(250, 200, 200);
         private static readonly Microsoft.Xna.Framework.Color NeutralTint = Microsoft.Xna.Framework.Color.White;
@@ -134,7 +137,7 @@ namespace TF.EX.Domain.Services
             _skinStreamService = skinStreamService;
         }
 
-        public bool ConnectToServerAndListen()
+        public bool ConnectToServerAndListen(bool isBackground = false)
         {
             try
             {
@@ -160,47 +163,54 @@ namespace TF.EX.Domain.Services
                     Close();
                 }
 
-                RunOnGameThread(() =>
+                if (!isBackground)
                 {
-                    if (TFGame.Instance.Scene is MainMenu mainMenu)
+                    RunOnGameThread(() =>
                     {
-                        mainMenu.State = Models.MenuState.NetplaySelect.ToTFModel();
-                    }
-                });
+                        if (TFGame.Instance.Scene is MainMenu mainMenu)
+                        {
+                            mainMenu.State = Models.MenuState.NetplaySelect.ToTFModel();
+                        }
+                    });
+                }
 
                 return false;
             }
+
+            var listenToken = cancellationToken;
 
             Task.Run(async () =>
             {
                 try
                 {
-                    while (!cancellationToken.IsCancellationRequested)
+                    while (!listenToken.IsCancellationRequested)
                     {
                         var segment = new ArraySegment<byte>(_buffer);
-                        using (var ms = new MemoryStream())
+                        using var ms = new MemoryStream();
+                        WebSocketReceiveResult result;
+                        do
                         {
-                            WebSocketReceiveResult result;
-                            do
+                            result = await _webSocket.ReceiveAsync(segment, listenToken);
+                            if (result.MessageType == WebSocketMessageType.Close)
                             {
-                                result = await _webSocket.ReceiveAsync(segment, cancellationToken);
-                                if (result.MessageType == WebSocketMessageType.Close)
-                                {
-                                    Close();
-                                    RunOnGameThread(() => FailSearch());
-                                    return;
-                                }
+                                Close();
+                                RunOnGameThread(() => FailSearch());
+                                return;
+                            }
 
-                                ms.Write(_buffer, 0, result.Count);
-                            } while (!result.EndOfMessage);
+                            ms.Write(_buffer, 0, result.Count);
+                        } while (!result.EndOfMessage);
 
-                            var data = ms.ToArray();
-                            var message = System.Text.Encoding.UTF8.GetString(data, 0, data.Length);
-                            lastServerMessageAt = DateTime.UtcNow;
+                        var data = ms.ToArray();
+                        var message = System.Text.Encoding.UTF8.GetString(data, 0, data.Length);
+                        lastServerMessageAt = DateTime.UtcNow;
 
-                            await HandleMessageContents(message);
-                        }
+                        await HandleMessageContents(message);
                     }
+                }
+                catch (Exception) when (listenToken.IsCancellationRequested)
+                {
+                    currentAction = WSAction.None;
                 }
                 catch (Exception ex)
                 {
@@ -461,6 +471,15 @@ namespace TF.EX.Domain.Services
             };
 
             var bytes = MessagePackSerializer.Serialize(getPlayerProfileMessage);
+            var message = MessagePackSerializer.ConvertToJson(bytes);
+            await Send(message);
+        }
+
+        private async Task SendGetRankedRating()
+        {
+            var getRankedRatingMessage = new GetRankedRatingMessage();
+
+            var bytes = MessagePackSerializer.Serialize(getRankedRatingMessage);
             var message = MessagePackSerializer.ConvertToJson(bytes);
             await Send(message);
         }
@@ -727,6 +746,18 @@ namespace TF.EX.Domain.Services
                 var callback = onPlayerProfile;
                 onPlayerProfile = null;
                 callback?.Invoke(response.PlayerProfile.Profile);
+
+                return;
+            }
+
+            if (IsServerMsg(message, "RankedRating"))
+            {
+                var bytes = MessagePackSerializer.ConvertFromJson(message);
+                var response = MessagePackSerializer.Deserialize<RankedRatingMessage>(bytes);
+
+                var callback = onRankedRating;
+                onRankedRating = null;
+                callback?.Invoke(response.RankedRating);
 
                 return;
             }
@@ -2002,6 +2033,13 @@ namespace TF.EX.Domain.Services
 
         private bool EnsureConnection()
         {
+            backgroundConnect.Wait();
+
+            return ConnectIfNeeded(isBackground: false);
+        }
+
+        private bool ConnectIfNeeded(bool isBackground)
+        {
             if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
             {
                 Close();
@@ -2009,7 +2047,7 @@ namespace TF.EX.Domain.Services
 
             if (_webSocket.State != WebSocketState.Open)
             {
-                return ConnectToServerAndListen();
+                return ConnectToServerAndListen(isBackground);
             }
 
             return true;
@@ -2505,6 +2543,38 @@ namespace TF.EX.Domain.Services
             }
 
             await SendGetPlayerProfile(rank);
+        }
+
+        public void RequestRankedRating(Action<RankedRating> onResult)
+        {
+            onRankedRating = rating => RunOnGameThread(() => onResult(rating));
+
+            if (backgroundConnect.IsCompleted)
+            {
+                backgroundConnect = Task.Run(() => ConnectIfNeeded(isBackground: true));
+            }
+
+            var connect = backgroundConnect;
+            Task.Run(() => SendRankedRatingRequest(connect));
+        }
+
+        private async Task SendRankedRatingRequest(Task<bool> connect)
+        {
+            if (!await connect)
+            {
+                return;
+            }
+
+            await SendGetRankedRating();
+            RunOnGameThread(CloseIfBackOnMainMenu);
+        }
+
+        private void CloseIfBackOnMainMenu()
+        {
+            if (TFGame.Instance.Scene is MainMenu { State: MainMenu.MenuState.Main })
+            {
+                DisconnectFromServer();
+            }
         }
 
         public bool IsSearchingQuickPlay()

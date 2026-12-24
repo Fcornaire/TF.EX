@@ -1,9 +1,18 @@
 # Changelog
 
-## [0.34.2] - 2026-12-23
+## [0.35.0] - 2026-12-24
+
+### New
+
+- Ranked: the ranked menu now shows your rating and rank, or how many series are left before getting rated
+
+### Changed
+
+- Ranked: rating now show after 5 finished series
 
 ### Fixed
 
+- Netplay: going back to the main menu no longer shows a "Connection dropped" notification
 - [InputDisplayer] Netplay: the inputs shown during the instant replay should now match the ones actually played
 
 ## [0.34.1] - 2026-12-13
