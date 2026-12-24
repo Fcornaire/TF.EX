@@ -13,7 +13,7 @@ namespace TF.EX.Domain.Ports
         List<string> GetRelayedPeers();
         void StartOrStopPingMeasurementIfNeeded(bool inLobbyMenu);
         bool IsConnectedToServer();
-        bool ConnectToServerAndListen();
+        bool ConnectToServerAndListen(bool isBackground = false);
 
         void DisconnectFromServer();
 
@@ -33,6 +33,7 @@ namespace TF.EX.Domain.Ports
         Task ExitQuickPlay();
         Task RequestLeaderboard(Action<LeaderboardData> onResult, Action onFail);
         Task RequestPlayerProfile(int? rank, Action<PlayerProfile> onResult, Action onFail);
+        void RequestRankedRating(Action<RankedRating> onResult);
         Task EnterRanked(Action<Lobby> onMatched, Action<int, bool> onConfirm, Action onReady, Action<string> onRequeued, Action<string> onFail);
         Task ExitRanked();
         Task AcceptRankedMatch();
