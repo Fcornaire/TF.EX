@@ -1886,7 +1886,7 @@ namespace TF.EX.Domain.Services
                 Notification.Create(TFGame.Instance.Scene, $"{player.Name} HAS MODIFIED GAME FILES - NETPLAY MAY DESYNC".ToUpperInvariant(), 10, 500);
             }
 
-            foreach (var player in lobby.Players.Where(player => !string.IsNullOrEmpty(player.Platform) && player.Platform != Utils.Platform.Current && player.RoomPeerId != peerId && platformNotified.Add(player.RoomPeerId)))
+            foreach (var player in lobby.Players.Where(player => Utils.Platform.CanDesyncWith(player.Platform) && player.RoomPeerId != peerId && platformNotified.Add(player.RoomPeerId)))
             {
                 Sounds.ui_clickSpecial.Play();
                 Notification.Create(TFGame.Instance.Scene, $"{player.Name} IS PLAYING ON {player.Platform} - NETPLAY MAY DESYNC".ToUpperInvariant(), 10, 500);
@@ -2774,7 +2774,7 @@ namespace TF.EX.Domain.Services
                 yield return $"{player.Name} HAS MODIFIED GAME FILES";
             }
 
-            if (!string.IsNullOrEmpty(player.Platform) && player.Platform != Utils.Platform.Current)
+            if (Utils.Platform.CanDesyncWith(player.Platform))
             {
                 yield return $"{player.Name} IS PLAYING ON {player.Platform}";
             }

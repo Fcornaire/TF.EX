@@ -11,13 +11,18 @@ namespace TF.EX.Domain.Utils
         private const string SpriteDataFolder = "Content/Atlas/SpriteData";
         private static readonly string[] DataFiles = ["Content/Atlas/GameData/archerData.xml", "Content/Atlas/GameData/themeData.xml"];
 
+        private const string LinuxFlight07 = "Content/Levels/Versus/03 - Flight/07.oel"; //Linux Flight 7 for some reason have an extra treasure chest ¯\_(ツ)_/¯
+        private const string LinuxFlight07Hash = "42f9a7507819aff6c2eddede424c0d3fa87c448bada68fa8279753d08e77caf9";
+
         private static IReadOnlyList<string> _modified;
 
-        public static IReadOnlyList<string> Modified => _modified ??= OperatingSystem.IsWindows() ? Scan(Directory.GetCurrentDirectory()) : []; //TODO: Other OS at some point
+        public static IReadOnlyList<string> Modified => _modified ??= OperatingSystem.IsWindows() || OperatingSystem.IsLinux()
+            ? Scan(Directory.GetCurrentDirectory(), OperatingSystem.IsLinux())
+            : [];
 
         public static bool IsModified => Modified.Count > 0;
 
-        public static List<string> Scan(string gameRoot)
+        public static List<string> Scan(string gameRoot, bool isLinux)
         {
             try
             {
@@ -37,6 +42,11 @@ namespace TF.EX.Domain.Utils
                 }
 
                 var local = LocalFiles(gameRoot).ToDictionary(path => path, path => Hash(Path.Combine(gameRoot, path)), StringComparer.OrdinalIgnoreCase);
+
+                if (isLinux && local.TryGetValue(LinuxFlight07, out var flight07) && flight07 == LinuxFlight07Hash)
+                {
+                    expected[LinuxFlight07] = LinuxFlight07Hash;
+                }
 
                 return [.. expected.Keys
                     .Union(local.Keys, StringComparer.OrdinalIgnoreCase)
