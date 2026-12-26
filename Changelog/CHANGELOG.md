@@ -9,6 +9,8 @@
 ### Changed
 
 - Netplay: the error when joining with a code now mentions that the lobby might be full
+- Netplay: Windows and Linux players no longer get a desync warning about each other
+- Netplay: the modified game files warning now also works on Linux
 
 ## [0.36.1] - 2026-12-24
 
