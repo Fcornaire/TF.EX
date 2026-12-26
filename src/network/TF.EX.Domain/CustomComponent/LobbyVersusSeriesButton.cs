@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Monocle;
+using TF.EX.Domain.Models;
 using TF.EX.Domain.Models.WebSocket;
 using TowerFall;
 
@@ -10,7 +11,7 @@ namespace TF.EX.Domain.CustomComponent
         public const int DUEL_PLAYERS = 2;
         public const int TEAM_PLAYERS = 4;
 
-        public static bool IsDuelAllowed => ServiceCollections.ResolveInputService().GetLocalPlayerCount() < DUEL_PLAYERS;
+        public static bool IsDuelAllowed => NetplayPreferences.MinLobbySize(ServiceCollections.ResolveInputService().GetLocalPlayerCount()) <= DUEL_PLAYERS;
 
         private static readonly int[] Options = { 0, 1, 3, 5, 7 };
 

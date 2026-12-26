@@ -12,6 +12,8 @@ namespace TF.EX.Domain.CustomComponent
         private const float PANEL_Y = 150f;
         private const float HINTS_RIGHT_X = 316f;
         private const float SLOT_SPACING = 28f;
+        private const float COMPACT_PANEL_Y = 146f;
+        private const float COMPACT_SLOT_SPACING = 24f;
         private const float LABEL_OFFSET = 12f;
         private const float ICON_OFFSET = 12f;
         private const float HINT_LINE_OFFSET = 6f;
@@ -23,6 +25,12 @@ namespace TF.EX.Domain.CustomComponent
         private static readonly Color GuestColor = Calc.HexToColor("FFDC6B");
 
         private static LocalPlayersPanel current;
+
+        private static bool IsCompact => NetplayPreferences.MaxLocalPlayers > Constants.MAX_LOCAL_PLAYERS;
+
+        private static float FirstSlotY => IsCompact ? COMPACT_PANEL_Y : PANEL_Y;
+
+        private static float SlotSpacing => IsCompact ? COMPACT_SLOT_SPACING : SLOT_SPACING;
 
         private readonly MainMenu menu;
         private float playersAlpha;
@@ -88,7 +96,7 @@ namespace TF.EX.Domain.CustomComponent
                 return;
             }
 
-            if (inputService.GetLocalPlayerCount() < Constants.MAX_LOCAL_PLAYERS)
+            if (inputService.GetLocalPlayerCount() < NetplayPreferences.MaxLocalPlayers)
             {
                 var joining = inputService.GetJoinableDevices().FirstOrDefault(input => input.MenuStart);
 
@@ -117,13 +125,13 @@ namespace TF.EX.Domain.CustomComponent
 
         private void RenderPlayers(PlayerInput owner, IReadOnlyList<PlayerInput> guests)
         {
-            var y = Position.Y;
+            var y = FirstSlotY;
 
             DrawPlayer(1, owner?.Icon, Color.White, y);
 
             for (int i = 0; i < guests.Count; i++)
             {
-                y += SLOT_SPACING;
+                y += SlotSpacing;
                 DrawPlayer(i + 2, guests[i].Icon, GuestColor, y);
             }
         }
@@ -140,16 +148,16 @@ namespace TF.EX.Domain.CustomComponent
 
         private void RenderHints(List<PlayerInput> joinable, IReadOnlyList<PlayerInput> guests)
         {
-            var y = Position.Y;
+            var y = FirstSlotY;
 
             if (joinable.Count > 0)
             {
                 DrawHint("P1", DistinctTextures(joinable.Select(input => input.Alt2Icon)), SWAP_HINT, Color.Gray, y);
             }
 
-            for (int seat = 2; seat <= Constants.MAX_LOCAL_PLAYERS; seat++)
+            for (int seat = 2; seat <= NetplayPreferences.MaxLocalPlayers; seat++)
             {
-                y += SLOT_SPACING;
+                y += SlotSpacing;
 
                 var guestIndex = seat - 2;
 

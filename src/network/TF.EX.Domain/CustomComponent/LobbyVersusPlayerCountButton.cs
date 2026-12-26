@@ -1,24 +1,24 @@
 using Microsoft.Xna.Framework;
 using Monocle;
+using TF.EX.Domain.Models;
 using TowerFall;
 
 namespace TF.EX.Domain.CustomComponent
 {
     public class LobbyVersusPlayerCountButton : LobbyBorderButton
     {
-        private const int MAX_PLAYERS = 4;
         private const int DEFAULT_PLAYERS = 2;
 
-        private int MinPlayers => new[]
+        private int MinPlayers => Math.Min(Constants.MAX_LOBBY_PLAYERS, new[]
         {
             Interop.NetplayGameModes.Resolve(ownLobby.GameData.Mode)?.MinimumPlayers ?? 2,
-            ServiceCollections.ResolveInputService().GetLocalPlayerCount() + 1,
+            NetplayPreferences.MinLobbySize(ServiceCollections.ResolveInputService().GetLocalPlayerCount()),
             Context.LobbyBuilderContext.IsEditing ? ownLobby.Players.Count : 0,
-        }.Max();
+        }.Max());
 
         public LobbyVersusPlayerCountButton(Vector2 position, Vector2 tweenFrom) : base(position, tweenFrom, 168, 34)
         {
-            if (ownLobby.MaxPlayers < MinPlayers || ownLobby.MaxPlayers > MAX_PLAYERS)
+            if (ownLobby.MaxPlayers < MinPlayers || ownLobby.MaxPlayers > Constants.MAX_LOBBY_PLAYERS)
             {
                 ownLobby.MaxPlayers = Math.Max(DEFAULT_PLAYERS, MinPlayers);
             }
@@ -41,7 +41,7 @@ namespace TF.EX.Domain.CustomComponent
                 return;
             }
 
-            if (MenuInput.Right && ownLobby.MaxPlayers < MAX_PLAYERS)
+            if (MenuInput.Right && ownLobby.MaxPlayers < Constants.MAX_LOBBY_PLAYERS)
             {
                 Sounds.ui_move2.Play();
                 ownLobby.MaxPlayers++;
@@ -63,7 +63,7 @@ namespace TF.EX.Domain.CustomComponent
 
         private void UpdateSides(int maxPlayers)
         {
-            DrawRight = maxPlayers < MAX_PLAYERS;
+            DrawRight = maxPlayers < Constants.MAX_LOBBY_PLAYERS;
             DrawLeft = maxPlayers > MinPlayers;
         }
 
