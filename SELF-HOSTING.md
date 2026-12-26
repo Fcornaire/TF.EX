@@ -33,4 +33,5 @@ Then enter `NETPLAY` as usual
 ## Good to know
 
 - **Same version for everyone**: the auto update and the latest version check are skipped on a non official server, so make sure every player runs the same TF.EX version (a mismatch can desync)
+- **One PC is enough**: on your own server, a single PC can fill a whole private or standard lobby. Check the variable `ALLOW_SINGLE_DEVICE`
 - **Over the internet**: see [Running behind a reverse proxy](https://github.com/Fcornaire/tf-ex-matchmaking-server#running-behind-a-reverse-proxy-tls)

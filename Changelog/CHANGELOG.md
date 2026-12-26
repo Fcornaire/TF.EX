@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.37.0] - 2026-12-26
+
+### New
+
+- Netplay: up to 4 local players can now play from the same device on custom servers (private and standard lobbies)
+
+### Changed
+
+- Netplay: the error when joining with a code now mentions that the lobby might be full
+
 ## [0.36.1] - 2026-12-24
 
 ### Fixed

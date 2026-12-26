@@ -36,9 +36,15 @@ namespace TF.EX.Domain.Models
 
         public static bool IsOfficialServer => IsOfficial(Server);
 
+        public static bool IsSingleDeviceAllowed => !IsOfficialServer;
+
+        public static int MaxLocalPlayers => IsSingleDeviceAllowed ? Constants.MAX_LOBBY_PLAYERS : Constants.MAX_LOCAL_PLAYERS;
+
         public static int InputDelayFrames => ToFrames(InputDelay);
 
         public static int ToFrames(int ms) => (ms * Constants.NETPLAY_FPS + 999) / 1000;
+
+        public static int MinLobbySize(int localPlayers) => localPlayers + (IsSingleDeviceAllowed ? 0 : 1);
 
         public static bool IsOfficial(string server)
         {

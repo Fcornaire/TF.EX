@@ -894,7 +894,8 @@ namespace TF.EX.Patchs.Scene
                 self.State = Domain.Models.MenuState.QuickPlaySearch.ToTFModel();
             })
             {
-                TitleScale = 1f
+                TitleScale = 1f,
+                RefusalCheck = () => ServiceCollections.ResolveInputService().GetLocalPlayerCount() > Domain.Models.Constants.MAX_LOCAL_PLAYERS ? $"QUICK PLAY IS {Domain.Models.Constants.MAX_LOCAL_PLAYERS} PLAYERS MAX PER DEVICE" : null
             };
 
             var ranked = new NetplayMenuButton(new Vector2(125f, 90f), new Vector2(125f, -80f), "RANKED", "1V1 SERIES", TFGame.MenuAtlas["teamA"], () =>
@@ -1477,7 +1478,7 @@ namespace TF.EX.Patchs.Scene
                     inputService.EnableAllControllers();
                     self.RemoveLoader();
                     TowerFall.Sounds.ui_invalid.Play();
-                    Notification.Create(self, "Invalid or expired code", 10, 300);
+                    Notification.Create(self, "Invalid or expired code, or lobby is full", 10, 300);
                 });
         }
 

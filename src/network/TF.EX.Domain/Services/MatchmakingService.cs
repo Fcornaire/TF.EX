@@ -2710,9 +2710,18 @@ namespace TF.EX.Domain.Services
 
         private bool AreAllPlayersReady()
         {
-            return ownLobby.Players.Select(pl => pl.RoomPeerId).Distinct().Count() >= 2
+            return HasEnoughDevices()
                 && ownLobby.Players.All(pl => pl.Ready)
                 && AreTeamsPlayable();
+        }
+
+        private bool HasEnoughDevices()
+        {
+            var isSingleDeviceAllowed = NetplayPreferences.IsSingleDeviceAllowed && !ownLobby.IsQuickPlay && !ownLobby.IsRanked;
+
+            return isSingleDeviceAllowed
+                ? ownLobby.Players.Count >= 2
+                : ownLobby.Players.Select(player => player.RoomPeerId).Distinct().Count() >= 2;
         }
 
         private bool AreTeamsPlayable()
