@@ -8,6 +8,7 @@
 
 ### Changed
 
+- FortRise 5.5.2 is now required
 - Netplay: the error when joining with a code now mentions that the lobby might be full
 - Netplay: Windows and Linux players no longer get a desync warning about each other
 - Netplay: the modified game files warning now also works on Linux
