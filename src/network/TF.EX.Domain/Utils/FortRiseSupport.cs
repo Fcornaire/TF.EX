@@ -11,6 +11,8 @@ namespace TF.EX.Domain.Utils
 
         public static string Supported => required?.ToString() ?? "";
 
+        public static bool IsCurrentSupported => IsSupported(Current);
+
         public static bool IsSupported(string version)
         {
             if (required is not { } supported)
@@ -18,7 +20,7 @@ namespace TF.EX.Domain.Utils
                 return true;
             }
 
-            return SemanticVersion.TryParse(version.AsSpan(), out var parsed) && supported.IsSatisfiedBy(parsed);
+            return SemanticVersion.TryParse(version.AsSpan(), out var parsed) && parsed == supported;
         }
 
         private static SemanticVersion? Check()

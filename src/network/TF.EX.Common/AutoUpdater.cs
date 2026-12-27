@@ -217,7 +217,7 @@ namespace TF.EX.Common
 
             if (requiredFortRise != null && !_supportsFortRise(requiredFortRise))
             {
-                _failureReason = $"FortRise {requiredFortRise} is required, update FortRise first";
+                _failureReason = $"FortRise {requiredFortRise.TrimStart('^')} is required, update FortRise first";
                 throw new InvalidOperationException(_failureReason);
             }
 

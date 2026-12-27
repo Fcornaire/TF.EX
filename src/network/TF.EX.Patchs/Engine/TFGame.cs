@@ -528,7 +528,7 @@ namespace TF.EX.Patchs.Engine
                 return "ONLINE PLAY REQUIRES THE DARK WORLD DLC";
             }
 
-            if (!FortRiseBugfixesGuard.IsAvailable)
+            if (Domain.Utils.FortRiseSupport.IsCurrentSupported && !FortRiseBugfixesGuard.IsAvailable)
             {
                 return "FORTRISE.BUGFIXES NOT LOADED, RESTART THE GAME";
             }
@@ -648,9 +648,14 @@ namespace TF.EX.Patchs.Engine
                 return;
             }
 
+            if (!Domain.Utils.FortRiseSupport.IsCurrentSupported)
+            {
+                RefuseUnsupportedFortRise(menu);
+                return;
+            }
+
             WarnAboutDesyncRiskMods(menu);
             WarnAboutModifiedGameFiles(menu);
-            WarnAboutUnsupportedFortRise(menu);
 
             TowerFall.MapScene.NoRandom.Clear();
 
@@ -695,18 +700,12 @@ namespace TF.EX.Patchs.Engine
             Notification.Create(menu, "YOUR GAME FILES ARE MODIFIED - NETPLAY MAY DESYNC", 10, 500);
         }
 
-        private static void WarnAboutUnsupportedFortRise(TowerFall.MainMenu menu)
+        private static void RefuseUnsupportedFortRise(TowerFall.MainMenu menu)
         {
-            if (Domain.Utils.FortRiseSupport.IsSupported(Domain.Utils.FortRiseSupport.Current))
-            {
-                return;
-            }
-
             ServiceCollections.ResolveLogger().LogWarning($"FortRise {Domain.Utils.FortRiseSupport.Current} is not supported, this TF.EX build supports {Domain.Utils.FortRiseSupport.Supported}");
 
-            Sounds.ui_invalid.Play();
-            Notification.Create(menu, $"FORTRISE {Domain.Utils.FortRiseSupport.Current} - NETPLAY MAY DESYNC".ToUpperInvariant(), 10, 500);
-            Notification.Create(menu, $"SUPPORTED FORTRISE: {Domain.Utils.FortRiseSupport.Supported}".ToUpperInvariant(), 10, 500);
+            RefusableModeButton.Refuse(menu, $"FORTRISE {Domain.Utils.FortRiseSupport.Current} IS NOT SUPPORTED YET (SUPPORTED: {Domain.Utils.FortRiseSupport.Supported})");
+            Notification.Create(menu, "WAIT FOR A EX UPDATE OR DOWNGRADE FORTRISE", 10, 300);
         }
 
         private static string GetDesyncRiskModsMessage(List<string> riskyMods, int count)
