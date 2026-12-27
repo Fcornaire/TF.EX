@@ -110,7 +110,7 @@ namespace TF.EX.Patchs.Entity.LevelEntity
         [HarmonyPatch("DoWrapRender")]
         public static void Player_DoWrapRender_Prefix(TowerFall.Player __instance)
         {
-            if (ExFlags.IsTestMode || (ExFlags.IsReplayMode && Engine.TFGamePatch.ShowHurtboxes))
+            if (ExFlags.IsTestMode)
             {
                 __instance.DebugRender();
             }

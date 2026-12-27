@@ -122,7 +122,7 @@ Press `H` in a replay for the same list on screen.
 | Left click      | Seek — hold and drag to scrub                                |
 | Right click     | Mark GIF in, then out (a third restarts)                     |
 | `G`             | Export the marked range as a GIF                             |
-| `F1`            | Toggle hurtboxes (needs TF.EX)                               |
+| `F1`            | Toggle hitboxes                                              |
 | `T`             | Start or stop a takeover                                     |
 | `Start` (pad)   | Start or stop a takeover                                     |
 | `LT`/`RT` (pad) | Change the takeover seat                                     |

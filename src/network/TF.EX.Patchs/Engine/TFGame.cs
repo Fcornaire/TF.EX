@@ -48,8 +48,6 @@ namespace TF.EX.Patchs.Engine
         private static readonly MethodInfo _mInputUpdate = AccessTools.Method(typeof(MInput), "Update"); //Minput Update is an internal static method...
         private static readonly Action<float> SetEngineLastTimeMult = AccessTools.PropertySetter(typeof(Monocle.Engine), nameof(Monocle.Engine.LastTimeMult)).CreateDelegate<Action<float>>();
 
-        private static bool frameByFrame { get; set; } = false;
-
         [HarmonyPrefix]
         [HarmonyPatch("OnExiting")]
         public static void TFGame_OnExiting(TFGame __instance)
@@ -193,19 +191,12 @@ namespace TF.EX.Patchs.Engine
 
             ManageTimeStep(__instance);
 
-            if (!handleFrameByFrame(netplayManager))
-            {
-                return false;
-            }
-
             if (netplayManager.IsReplayMode())
             {
                 var dynTFGame = DynamicData.For(__instance);
                 var gameLoaded = dynTFGame.Get<bool>("GameLoaded");
 
                 var advance = ReplayApi.Current?.UpdatePlaybackControls() ?? true;
-
-                HandleHurtboxToggle(netplayManager); //must come after UpdatePlaybackControls:
 
                 if (advance && gameLoaded && __instance.Scene is Level && !(__instance.Scene as Level).Paused)
                 {
@@ -398,47 +389,6 @@ namespace TF.EX.Patchs.Engine
             }
 
             return false;
-        }
-
-        internal static bool ShowHurtboxes { get; private set; }
-
-
-        private static void HandleHurtboxToggle(INetplayManager netplayManager)
-        {
-            if (MInput.Keyboard.Pressed(Microsoft.Xna.Framework.Input.Keys.F1) && netplayManager.IsReplayMode())
-            {
-                ShowHurtboxes = !ShowHurtboxes;
-            }
-        }
-
-        private static bool handleFrameByFrame(INetplayManager netplayManager)
-        {
-            if (!netplayManager.IsReplayMode())
-            {
-                return true;
-            }
-
-            if (MInput.Keyboard.Pressed(Microsoft.Xna.Framework.Input.Keys.F2))
-            {
-                frameByFrame = !frameByFrame;
-            }
-
-            if (frameByFrame)
-            {
-                _mInputUpdate.Invoke(null, null);
-
-                if (!MInput.Keyboard.Pressed(Microsoft.Xna.Framework.Input.Keys.F3) && !MInput.Keyboard.Check(Microsoft.Xna.Framework.Input.Keys.F4))
-                {
-                    return false;
-                }
-
-                if (MInput.Keyboard.Pressed(Microsoft.Xna.Framework.Input.Keys.F5))
-                {
-                    frameByFrame = false;
-                }
-            }
-
-            return true;
         }
 
         private static void HandleMenuAction(TFGame instance, IAutoUpdater autoUpdater, IInputService inputService)
