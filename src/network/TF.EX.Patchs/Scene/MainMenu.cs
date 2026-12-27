@@ -513,6 +513,18 @@ namespace TF.EX.Patchs.Scene
             return true;
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch("CreateVersusOptions")]
+        public static void MainMenu_CreateVersusOptions_Prefix()
+        {
+            var modes = FortRise.GameModeRegistry.VersusGameModes;
+
+            if (FortRise.GameModeRegistry.ModesToVersusGameMode.TryGetValue(VersusModeExtensions.NetplayMode, out var netplay) && modes.Remove(netplay))
+            {
+                modes.Add(netplay);
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch("CreateVersusOptions")]
         public static void MainMenu_CreateVersusOptions(MainMenu __instance)

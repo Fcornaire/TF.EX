@@ -35,6 +35,7 @@ namespace TF.EX.Patchs.Layer
 
             if (netplayManager.IsSpectatorMode() && !netplayManager.IsReplayMode() && TFGame.GameLoaded)
             {
+                RenderNameplates(__instance, netplayManager);
                 SpectatorInputDisplay.Render(GGRSFFI.netplay_current_frame());
             }
 
@@ -74,6 +75,32 @@ namespace TF.EX.Patchs.Layer
                     }
                 }
             }
+        }
+
+        private static void RenderNameplates(GameplayLayer layer, INetplayManager netplayManager)
+        {
+            if (!SpectatorInputDisplay.CanShowNames)
+            {
+                return;
+            }
+
+            foreach (TowerFall.Player player in layer.Scene[GameTags.Player])
+            {
+                if (player.Indicator == null)
+                {
+                    DrawNameplate(player, netplayManager.GetNameForSeat(player.PlayerIndex));
+                }
+            }
+        }
+
+        private static void DrawNameplate(TowerFall.Player player, string name)
+        {
+            var color = ArcherData.Archers[TFGame.Characters[player.PlayerIndex]].ColorA;
+            var position = player.Position + new Vector2(0f, -32f);
+            position.Y = Math.Max(10f, position.Y);
+
+            Draw.OutlineTextCentered(TFGame.Font, name, position + new Vector2(1f, 0f), color, 1.2f);
+            Draw.OutlineTextureCentered(TFGame.Atlas["versus/playerIndicator"], position + new Vector2(0f, 8f), color);
         }
 
         private static float UpdatePingAlpha(int lineCount)

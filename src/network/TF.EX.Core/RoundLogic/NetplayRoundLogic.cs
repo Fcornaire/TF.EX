@@ -16,6 +16,7 @@ namespace TF.EX.Core.RoundLogic
         public string Name => ExFlags.IsReplayMode ? ReplayDisplayName() : "Netplay";
         public Color NameColor => Color.Yellow;
         public ISubtextureEntry Icon => TFEXModModule.InternetIcon;
+        public bool IsHidden => true;
 
         public bool IsTeamMode => NetplayGameModes.Selected()?.IsTeamMode ?? false;
 

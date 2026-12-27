@@ -193,6 +193,7 @@ namespace TF.EX
                 ConfigureTutorial();
             };
 
+            FortRiseSupport.WasLoadedAfterLaunch = TFGame.GameLoaded;
             context.Harmony.PatchAll(typeof(Patchs.Engine.TFGamePatch).Assembly);
 
             Patchs.Scene.WiderSetMenu.PatchSelectionButtons(context.Harmony);

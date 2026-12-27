@@ -13,6 +13,8 @@ namespace TF.EX.Domain.Utils
 
         public static bool IsCurrentSupported => IsSupported(Current);
 
+        public static bool WasLoadedAfterLaunch { get; set; }
+
         public static bool IsSupported(string version)
         {
             if (required is not { } supported)
