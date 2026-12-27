@@ -14,7 +14,7 @@ namespace TF.EX
         public int AcceptedRollbackFrames { get; set; } = 2;
         public string Name { get; set; } = "PLAYER";
         public string Server { get; set; } = NetplayPreferences.OfficialServer;
-        public string AutoAdjustInputDelay { get; set; } = "PROPOSE";
+        public string AutoAdjustInputDelay { get; set; } = "ENABLED";
         public string CustomSkins { get; set; } = "FULL";
         public bool AutoUpdate { get; set; } = true;
         public string PlayerId { get; set; } = "";
@@ -34,7 +34,7 @@ namespace TF.EX
                     InputDelayMs = value;
                     Apply();
                 },
-                "LOCAL INPUT DELAY IN MS. RAISE IT TO SMOOTH OUT A LAGGY CONNECTION. \n DO NOTE THAT LESS INPUT DELAY PLAY BETTER BUT ROLLBACK MORE. \n MORE INPUT DELAY MEAN LESS ROLLBACK BUT PLAY CLUNCKY. \n FIND THE SWEETSPOT IN BETWEEN",
+                "LOCAL INPUT DELAY IN MS. RAISE IT TO SMOOTH OUT A LAGGY CONNECTION. \n DO NOTE THAT LESS INPUT DELAY PLAY BETTER BUT ROLLBACK MORE. \n MORE INPUT DELAY MEAN LESS ROLLBACK BUT PLAY CLUNCKY. \n FIND THE SWEETSPOT IN BETWEEN. \n ONLY USED WHEN AUTO ADJUST IS NOT ENABLED",
                 NetplayPreferences.MinInputDelay,
                 NetplayPreferences.MaxInputDelay,
                 NetplayPreferences.InputDelayStep);
@@ -127,7 +127,7 @@ namespace TF.EX
 
             var mode = Enum.TryParse<AutoAdjustInputDelayMode>(AutoAdjustInputDelay, true, out var parsed)
                 ? parsed
-                : AutoAdjustInputDelayMode.Propose;
+                : AutoAdjustInputDelayMode.Enabled;
             AutoAdjustInputDelay = mode.ToString().ToUpperInvariant();
 
             var skinMode = Enum.TryParse<CustomSkinMode>(CustomSkins, true, out var parsedSkin)

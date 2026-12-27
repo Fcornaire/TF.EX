@@ -30,7 +30,7 @@ namespace TF.EX.Domain.Models
         public static string Name = "PLAYER";
         public static string PlayerId = "";
         public static string Server = OfficialServer;
-        public static AutoAdjustInputDelayMode AutoAdjustInputDelay = AutoAdjustInputDelayMode.Propose;
+        public static AutoAdjustInputDelayMode AutoAdjustInputDelay = AutoAdjustInputDelayMode.Enabled;
         public static CustomSkinMode CustomSkins = CustomSkinMode.Full;
         public static bool AutoUpdate = true;
 
