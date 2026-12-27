@@ -18,7 +18,7 @@ namespace TF.Replay.Domain
         public static int? MarkIn { get; private set; }
         public static int? MarkOut { get; private set; }
         public static bool ShouldShowHelp { get; private set; }
-        public static bool ShouldShowHurtboxes { get; private set; }
+        public static bool ShouldShowHitboxes { get; private set; }
         public static bool HideOverlay { get; private set; }
 
         private static bool _hasStepQueued;
@@ -42,7 +42,7 @@ namespace TF.Replay.Domain
             MarkIn = null;
             MarkOut = null;
             ShouldShowHelp = false;
-            ShouldShowHurtboxes = false;
+            ShouldShowHitboxes = false;
             HideOverlay = false;
             _lastSeekedFrame = null;
             _shouldPausedBeforeHelp = false;
@@ -172,7 +172,7 @@ namespace TF.Replay.Domain
 
                 if (MInput.Keyboard.Pressed(Keys.F1))
                 {
-                    ShouldShowHurtboxes = !ShouldShowHurtboxes;
+                    ShouldShowHitboxes = !ShouldShowHitboxes;
                 }
 
                 ToggleOverlay();
@@ -215,7 +215,7 @@ namespace TF.Replay.Domain
 
             if (MInput.Keyboard.Pressed(Keys.F1))
             {
-                ShouldShowHurtboxes = !ShouldShowHurtboxes;
+                ShouldShowHitboxes = !ShouldShowHitboxes;
             }
 
             if (MInput.Keyboard.Pressed(Keys.G))

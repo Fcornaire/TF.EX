@@ -6,6 +6,7 @@
 
 - EX now loads on newer FortRise minors/fixes versions (Major version like 6.Y.Z will not), so it can update itself after a FortRise update ( Netplay is still blocked until a proper version is released)
 - Netplay: the input delay auto adjust option is now enabled by default (you can still change it if needed)
+- [Replay] F1 now shows every hitbox (miasma, arrow,...)
 
 ## [0.37.0] - 2026-12-26
 

@@ -18,7 +18,7 @@ namespace TF.Replay.Domain
             (null, "R-CLICK X2", "GIF IN / OUT"),
             ("G", null, "EXPORT GIF"),
             ("R", null, "RESTART REPLAY"),
-            (null, "F1", "HURTBOXES"),
+            (null, "F1", "HITBOXES"),
             (null, "F2", "HIDE OR SHOW"),
             ("T", null, "START OR STOP TAKEOVER"),
             (null, "START", "START OR STOP TAKEOVER (PAD)"),

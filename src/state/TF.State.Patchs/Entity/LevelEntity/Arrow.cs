@@ -37,7 +37,7 @@ namespace TF.State.Patchs.Entity.LevelEntity
         {
             __state = null;
 
-            if (StateFlags.IsTestMode || StateFlags.IsReplayMode)
+            if (StateFlags.IsTestMode)
             {
                 __instance.DebugRender();
             }
