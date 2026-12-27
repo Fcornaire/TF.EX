@@ -478,6 +478,11 @@ namespace TF.EX.Patchs.Engine
                 return "ONLINE PLAY REQUIRES THE DARK WORLD DLC";
             }
 
+            if (Domain.Utils.FortRiseSupport.WasLoadedAfterLaunch)
+            {
+                return "EX WAS LOADED/RELOADED AFTER LAUNCH, RESTART THE GAME";
+            }
+
             if (Domain.Utils.FortRiseSupport.IsCurrentSupported && !FortRiseBugfixesGuard.IsAvailable)
             {
                 return "FORTRISE.BUGFIXES NOT LOADED, RESTART THE GAME";

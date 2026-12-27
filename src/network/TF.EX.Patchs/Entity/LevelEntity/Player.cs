@@ -115,34 +115,5 @@ namespace TF.EX.Patchs.Entity.LevelEntity
                 __instance.DebugRender();
             }
         }
-
-        [HarmonyPostfix]
-        [HarmonyPatch("HUDRender")]
-        public static void Player_HUDRender_Postfix(TowerFall.Player __instance, bool wrapped)
-        {
-            if (!SpectatorInputDisplay.CanShowNames || wrapped || __instance.Indicator != null)
-            {
-                return;
-            }
-
-            var netplayManager = ServiceCollections.ResolveNetplayManager();
-
-            if (!netplayManager.IsSpectatorMode() || netplayManager.IsReplayMode())
-            {
-                return;
-            }
-
-            DrawNameplate(__instance, netplayManager.GetNameForSeat(__instance.PlayerIndex));
-        }
-
-        private static void DrawNameplate(TowerFall.Player player, string name)
-        {
-            var color = ArcherData.Archers[TFGame.Characters[player.PlayerIndex]].ColorA;
-            var position = player.Position + new Vector2(0f, -32f);
-            position.Y = Math.Max(10f, position.Y);
-
-            Draw.OutlineTextCentered(TFGame.Font, name, position + new Vector2(1f, 0f), color, 1.2f);
-            Draw.OutlineTextureCentered(TFGame.Atlas["versus/playerIndicator"], position + new Vector2(0f, 8f), color);
-        }
     }
 }
